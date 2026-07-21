@@ -3,35 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arogya - Clinical Health Engine</title>
+  <title>Health Mate - Arogya Clinical Health Engine</title>
+  
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- AUTHENTICATION OVERLAY (LOGIN / SIGNUP) -->
+  <div id="auth-container" class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <h2>Health Mate</h2>
+            <p>Arogya</p>
+        </div>
+
+        <!-- TOGGLE TABS -->
+        <div class="auth-tabs">
+            <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Log In</button>
+            <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" class="auth-form" onsubmit="handleAuthSubmit(event, 'login')">
+            <div class="form-group">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" id="login-username" placeholder="Username or Email" required>
+            </div>
+            <div class="form-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="login-password" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn-auth">Log In ➔</button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="form-signup" class="auth-form hidden" onsubmit="handleAuthSubmit(event, 'signup')">
+            <div class="form-group">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" id="signup-username" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <i class="fa-regular fa-envelope"></i>
+                <input type="email" id="signup-email" placeholder="Email Address" required>
+            </div>
+            <div class="form-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="signup-password" placeholder="Password" required>
+            </div>
+            <div class="form-group">
+                <i class="fa-solid fa-shield-halved"></i>
+                <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
+            </div>
+            <button type="submit" class="btn-auth">Create Account 🚀</button>
+        </form>
+    </div>
+  </div>
+
   <div class="dashboard-container">
-    
     <!-- Sidebar Navigation -->
     <aside class="sidebar" style="display: flex; flex-direction: column; justify-content: space-between;">
       <div>
         <div class="brand">
           <div class="logo">💚</div>
           <div>
-            <h2>Arogya</h2>
-            <p>Clinical Health Engine</p>
+            <h2>Health Mate</h2>
+            <p>Arogya</p>
           </div>
         </div>
         
+        <!-- FIXED NAV ITEMS WITH DATA-TARGET ATTRIBUTES -->
         <nav class="nav-menu">
-          <a href="#" class="nav-item active">📊 Dashboard</a>
-          <a href="#" class="nav-item">🩺 Symptoms Checker</a>
-          <a href="#" class="nav-item">📁 Health Records</a>
-          <a href="#" class="nav-item">🌙 Sleep Tracker</a>
-          <a href="#" class="nav-item">💊 Medications</a>
-          <a href="#" class="nav-item alert">🚨 Emergency</a>
+          <a href="#" class="nav-item active" data-target="section-dashboard">  Dashboard</a>
+          <a href="#" class="nav-item" data-target="section-symptoms">🩺 Symptoms Checker</a>
+          <a href="#" class="nav-item" data-target="section-records">📁 Health Records</a>
+          <a href="#" class="nav-item" data-target="section-sleep">🌙 Sleep Tracker</a>
+          <a href="#" class="nav-item" data-target="section-medications">💊 Medications</a>
         </nav>
       </div>
 
-      <!-- ✨ Beautiful Sidebar AI Chatbot Widget Button -->
+      <!-- Sidebar AI Chatbot Widget Button -->
       <div style="margin-top: 20px; padding: 12px; background: rgba(13, 148, 136, 0.1); border: 1px solid #0d9488; border-radius: 12px; text-align: center;">
         <div style="font-size: 1.5rem; margin-bottom: 4px;">🤖</div>
         <strong style="color: #0d9488; font-size: 0.85rem; display: block;">Arogya AI Assistant</strong>
@@ -46,150 +99,176 @@
       <!-- Top Header -->
       <header class="top-header">
         <div>
-          <h1>Welcome back, Annu 👋</h1>
+          <h1>Welcome back, <span class="username">Annu</span> 👋</h1>
           <p>Your clinical health tracking dashboard & diagnostic engine</p>
         </div>
-        <div class="user-profile">
-          <span>🔔 &nbsp; 👤 Annu ▾</span>
+        <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
+          <span>🔔 &nbsp; 👤 <span class="username">Annu</span></span>
+          <button onclick="logoutUser()" class="btn-logout" style="background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+            🚪 Log Out
+          </button>
         </div>
       </header>
 
-      <!-- Row 1: Interactive Health Score Checklist & Sleep Tracker -->
-      <section class="grid-row-2">
-        
-        <!-- Interactive Health Score Checklist -->
-        <div class="card">
-          <h3>Health Score <small>(Daily Checklist)</small></h3>
-          <div class="stat-value" id="healthScoreDisplay">0 <small>/100</small></div>
-          <span class="badge badge-warning" id="healthScoreBadge">Poor</span>
-          
-          <!-- 6 Daily Health Parameters -->
-          <div style="margin-top: 12px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px;">
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥛 Drank 2-3L Water (+15 pts)</label>
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥗 Ate Balanced Healthy Meals (+20 pts)</label>
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🏋️‍♂️ 30 Mins Exercise / Walk (+20 pts)</label>
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 😴 7-8 Hours Slept Well (+20 pts)</label>
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🧘‍♀️ 10 Mins Meditation / Unwind (+15 pts)</label>
-            <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🚫 Avoided Junk Food & Soda (+10 pts)</label>
-          </div>
-        </div>
-
-        <!-- Live Running Sleep Tracker -->
-        <div class="card flex-row">
-          <div class="card-icon" style="font-size: 2rem;">🌙</div>
-          <div class="full-width">
-            <h3>Smart Sleep Tracker</h3>
-            <div class="stat-value" id="sleepTimerDisplay">00h 00m 00s</div>
-            <p class="sub-text" id="sleepStatusText">Tracker Stopped</p>
-            <div style="margin-top: 10px; display: flex; gap: 10px;">
-              <button class="btn btn-primary" onclick="startSleep()">Sleep Now 😴</button>
-              <button class="btn btn-danger" onclick="stopSleep()">Wake Up 🌅</button>
+      <!-- 1️⃣ TAB: DASHBOARD -->
+      <div id="section-dashboard" class="dashboard-section">
+        <section class="grid-row-2">
+          <div class="card">
+            <h3>Health Score <small>(Daily Checklist)</small></h3>
+            <div class="stat-value" id="healthScoreDisplay">0 <small>/100</small></div>
+            <span class="badge badge-warning" id="healthScoreBadge">Poor</span>
+            
+            <div style="margin-top: 12px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px;">
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥛 Drank 2-3L Water (+15 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥗 Ate Balanced Healthy Meals (+20 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🏋️‍♂️ 30 Mins Exercise / Walk (+20 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 😴 7-8 Hours Slept Well (+20 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🧘‍♀️ 10 Mins Meditation / Unwind (+15 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🚫 Avoided Junk Food & Soda (+10 pts)</label>
             </div>
           </div>
-        </div>
 
-      </section>
-
-      <!-- Row 2: Symptom Checker, Overview & Quick Actions -->
-      <section class="grid-row-3">
-        
-        <!-- Clinical Symptom Checker & Integrated AI Chatbot -->
-        <div class="card">
-          <h3>Clinical Symptom Checker</h3>
-          <p class="sub-text">Describe your symptoms (e.g. fever, headache, dry cough) for deep physiological profiling.</p>
-          <input type="text" id="symptomInput" class="input-field" placeholder="Type symptoms to analyze physiological pathways...">
-          <button class="btn btn-teal full-width" onclick="handleAnalyze()">Evaluate Symptoms</button>
-          
-          <!-- Diagnostic Result Box -->
-          <div id="symptomResult" class="result-box hidden"></div>
-
-          <!-- Interactive Arogya AI Chatbot UI Modal -->
-          <div id="aiChatModal" class="card margin-top-15 hidden" style="border: 2px solid #0d9488; background: #f8fafc; padding: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">
-              <h3 style="color: #0d9488; margin: 0; font-size: 1rem;">🤖 Arogya AI Health Consultant</h3>
-              <button onclick="closeAIChat()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b;">✖</button>
-            </div>
-
-            <!-- Chat Log Messages -->
-            <div id="chatHistory" style="height: 220px; overflow-y: auto; padding: 10px 0; font-size: 0.85rem; display: flex; flex-direction: column; gap: 10px;">
-              <div style="background: #e2e8f0; padding: 8px 12px; border-radius: 8px; max-width: 85%;">
-                👋 Hi Annu! I am Arogya AI. Describe your health issue or ask a query (e.g. "fever for 2 days", "acidity after eating", "migraine").
+          <div class="card flex-row">
+            <div class="card-icon" style="font-size: 2rem;">🌙</div>
+            <div class="full-width">
+              <h3>Sleep Tracker</h3>
+              <div class="stat-value" id="sleepTimerDisplay">00h 00m 00s</div>
+              <p class="sub-text" id="sleepStatusText" style="font-weight: 600; color: #64748b;">Tracker Stopped</p>
+              <div style="margin-top: 10px; display: flex; gap: 10px;">
+                <button class="btn btn-primary" onclick="startSleep()">Sleep Now 😴</button>
+                <button class="btn btn-danger" onclick="stopSleep()">Wake Up 🌅</button>
               </div>
             </div>
+          </div>
+        </section>
 
-            <!-- Input Field & Send Button -->
-            <div style="display: flex; gap: 8px; margin-top: 10px;">
-              <input type="text" id="aiChatInput" class="input-field" placeholder="Ask Arogya AI about any health concern..." style="margin: 0;" onkeypress="if(event.key === 'Enter') sendUserChatMessage()">
-              <button class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
+        <section class="grid-row-3 margin-top-15">
+          <div class="card">
+            <h3>Clinical Symptom Checker</h3>
+            <p class="sub-text">Describe your symptoms for deep physiological profiling.</p>
+            <input type="text" id="symptomInput" class="input-field" placeholder="Type symptoms to analyze...">
+            <button class="btn btn-teal full-width" onclick="handleAnalyze()">Evaluate Symptoms</button>
+            <div id="symptomResult" class="result-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <h3>Quick Actions & Alarms</h3>
+            <button class="btn btn-dashed margin-top-15" onclick="findNearbyHospitals()">
+              📍 Find Nearby Emergency Facilities
+            </button>
+            <div style="margin-top: 15px;">
+              <button class="btn btn-teal full-width" onclick="addMedicationAlarm()">⏰ Set Voice Medicine Alarm</button>
+            </div>
+            <div id="hospitalResults" class="margin-top-15"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2️⃣ TAB: SYMPTOMS CHECKER -->
+      <div id="section-symptoms" class="dashboard-section hidden">
+        <section class="card">
+          <h3>🩺 Advanced Clinical Symptoms Profiler</h3>
+          <p class="sub-text">Select symptoms or type your symptoms for instant AI diagnosis.</p>
+
+          <div style="margin-top: 15px;">
+            <input type="text" id="symptomInputTab" class="input-field" placeholder="e.g. Fever, Headache, Chest Pain...">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Fever 🤒')">+ Fever</button>
+              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Headache 🤕')">+ Headache</button>
+              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Cough 😷')">+ Cough</button>
+              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Chest Pain 💔')">+ Chest Pain</button>
+            </div>
+            <button class="btn btn-teal full-width" onclick="analyzeSymptomsFromTab()">Evaluate Clinical Condition 🩺</button>
+          </div>
+          <div id="symptomTabResult" class="margin-top-15 hidden"></div>
+        </section>
+      </div>
+
+      <!-- 3️⃣ TAB: HEALTH RECORDS -->
+      <div id="section-records" class="dashboard-section hidden">
+        <section class="card">
+          <h3>📁 Live Health Records Database</h3>
+          <p class="sub-text">Secure digital repository for patient diagnostic history and medical files.</p>
+          
+          <form id="recordForm" class="record-form grid-row-4 margin-top-15">
+            <input type="text" id="recordTitle" class="input-field" placeholder="Record Title (e.g. Blood Test)" required>
+            <select id="recordCategory" class="input-field">
+              <option value="Symptom Checkup">Symptom Checkup</option>
+              <option value="Lab Report">Lab Report</option>
+              <option value="Prescription">Prescription</option>
+            </select>
+            <input type="text" id="doctorName" class="input-field" placeholder="Consulting Doctor / Clinic">
+            <button type="submit" class="btn btn-teal">+ Save Record</button>
+          </form>
+
+          <div style="overflow-x: auto;" class="margin-top-15">
+            <table class="records-table">
+              <thead>
+                <tr>
+                  <th>DATE SAVED</th>
+                  <th>DIAGNOSTIC/RECORD TITLE</th>
+                  <th>CLASSIFICATION</th>
+                  <th>ASSESSING ENTITY</th>
+                  <th>VERIFICATION STATUS</th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody">
+                <tr id="emptyRow">
+                  <td colspan="6" class="center-text text-muted">No health files logged yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4️⃣ TAB: SLEEP TRACKER -->
+      <div id="section-sleep" class="dashboard-section hidden">
+        <section class="card">
+          <h3>🌙 Sleep Tracker Insights</h3>
+          <p class="sub-text">Monitor nocturnal sleep duration and recovery score.</p>
+          <div style="margin-top: 20px; text-align: center; padding: 30px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🌙</div>
+            <h2 id="sleepTimerDisplayTab" style="font-size: 2.2rem; color: #0f172a;">00h 00m 00s</h2>
+            <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+              <button class="btn btn-primary" onclick="startSleep()">Start Sleeping 😴</button>
+              <button class="btn btn-danger" onclick="stopSleep()">Wake Up & Save 🌅</button>
             </div>
           </div>
-        </div>
+        </section>
+      </div>
 
-
-
-
-
-
-
-
-
-
-
-
-        
-
-        <!-- Quick Actions & Audio Alarm Medication -->
-        <div class="card">
-          <h3>Quick Actions & Alarms</h3>
-          <button class="btn btn-dashed margin-top-15" onclick="findNearbyHospitals()">
-            📍 Find Nearby Emergency Facilities
-          </button>
-          
-          <div style="margin-top: 15px;">
-            <button class="btn btn-teal full-width" onclick="addMedicationAlarm()">⏰ Set Voice Medicine Alarm</button>
+      <!-- 5️⃣ TAB: MEDICATIONS -->
+      <div id="section-medications" class="dashboard-section hidden">
+        <section class="card">
+          <h3>💊 Active Prescriptions & Smart Alarms</h3>
+          <p class="sub-text">Schedule your daily medicines with automatic alerts.</p>
+          <div style="margin-top: 20px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px;">
+            <input type="text" id="medNameInput" class="input-field" placeholder="Medicine Name (e.g. Paracetamol)">
+            <input type="time" id="medTimeInput" class="input-field">
+            <button class="btn btn-teal" onclick="addMedFromTab()">Set Alarm ⏰</button>
           </div>
+          <div id="medListContainer" style="margin-top: 15px;"></div>
+        </section>
+      </div>
 
-          <div id="hospitalResults" class="margin-top-15"></div>
+      <!-- GLOBAL AI CHATBOT MODAL -->
+      <div id="aiChatModal" class="card margin-top-15 hidden" style="border: 2px solid #0d9488; background: #f8fafc; padding: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">
+          <h3 style="color: #0d9488; margin: 0; font-size: 1rem;">🤖 Arogya AI Health Consultant</h3>
+          <button onclick="closeAIChat()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b;">✖</button>
         </div>
-      </section>
-
-      <!-- Row 3: Live Health Records Database -->
-      <section class="card">
-        <h3>📁 Live Health Records Database</h3>
-        <p class="sub-text">Secure digital repository for patient diagnostic history and medical files.</p>
-        
-        <form id="recordForm" class="record-form grid-row-4 margin-top-15">
-          <input type="text" id="recordTitle" class="input-field" placeholder="Record Title (e.g., Immunology Blood Panel)" required>
-          <select id="recordCategory" class="input-field">
-            <option value="Symptom Checkup">Symptom Checkup</option>
-            <option value="Lab Report">Lab Report</option>
-            <option value="Prescription">Prescription</option>
-          </select>
-          <input type="text" id="doctorName" class="input-field" placeholder="Consulting Doctor / Clinic">
-          <button type="submit" class="btn btn-teal">+ Save Record</button>
-        </form>
-
-        <!-- Dynamic Records Table -->
-        <div style="overflow-x: auto;" class="margin-top-15">
-          <table class="records-table">
-            <thead>
-              <tr>
-                <th>DATE SAVED</th>
-                <th>DIAGNOSTIC/RECORD TITLE</th>
-                <th>CLASSIFICATION</th>
-                <th>ASSESSING ENTITY</th>
-                <th>VERIFICATION STATUS</th>
-                <th>ACTION</th>
-              </tr>
-            </thead>
-            <tbody id="recordsTableBody">
-              <tr id="emptyRow">
-                <td colspan="6" class="center-text text-muted">No health files or automated diagnosis records logged yet.</td>
-              </tr>
-            </tbody>
-          </table>
+        <div id="chatHistory" style="height: 220px; overflow-y: auto; padding: 10px 0; font-size: 0.85rem; display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: #e2e8f0; padding: 8px 12px; border-radius: 8px; max-width: 85%;">
+            👋 Hi! I am Arogya AI. Describe your health issue or ask a query.
+          </div>
         </div>
-      </section>
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <input type="text" id="aiChatInput" class="input-field" placeholder="Ask Arogya AI..." style="margin: 0;" onkeypress="if(event.key === 'Enter') sendUserChatMessage()">
+          <button class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
+        </div>
+      </div>
 
     </main>
   </div>
