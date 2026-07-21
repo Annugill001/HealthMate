@@ -413,78 +413,98 @@ function triggerAlarmBanner(medName, time) {
 // 5. SYMPTOM EVALUATOR ENGINE
 // ==========================================================================
 
+// Enhanced Symptom Analyzer Engine with Direct AI Bot Trigger
 function handleAnalyze() {
-  const inputEl = document.getElementById('symptomInput');
-  const input = inputEl ? inputEl.value.trim() : "";
+  const input = document.getElementById('symptomInput').value.trim();
   const resultBox = document.getElementById('symptomResult');
 
   if (!input) {
-    alert("Please enter your symptoms first.");
+    alert("Kripya koi symptom enter karein!");
     return;
   }
 
-  const inputLower = input.toLowerCase();
-  let condition = "General Malaise / Daily Fatigue";
-  let severity = "Mild Risk";
-  let badgeClass = "badge-success";
-  let explanation = "Could be caused by mild dehydration, poor sleep quality, or daily exertion.";
+  const query = input.toLowerCase();
+  let severity = "";
+  let severityClass = "";
+  let reasons = [];
+  let advice = "";
 
-  if (inputLower.includes("chest pain") || inputLower.includes("breath")) {
-    condition = "Cardiovascular / Respiratory Strain";
-    severity = "Severe Risk 🚨";
-    badgeClass = "badge-danger";
-    explanation = "Critical physiological marker. Requires immediate emergency consultation.";
-  } else if (inputLower.includes("fever") || inputLower.includes("chills") || inputLower.includes("cough")) {
-    condition = "Viral / Bacterial Defense Trigger";
-    severity = "Moderate Risk";
-    badgeClass = "badge-warning";
-    explanation = "Immune response activated. Temperature regulation and hydration needed.";
-  } else if (inputLower.includes("headache") || inputLower.includes("migraine")) {
-    condition = "Vascular / Tension Headache";
-    severity = "Mild-Moderate";
-    badgeClass = "badge-warning";
-    explanation = "Linked to ocular stress, dehydration, or stress response.";
+  // Emergency / High Risk Symptoms
+  if (query.includes('chest pain') || query.includes('breath') || query.includes('heart') || query.includes('faint') || query.includes('paralysis')) {
+    severity = "🔴 CRITICAL / HIGH DANGER LEVEL";
+    severityClass = "background: #fee2e2; color: #991b1b; border: 1px solid #f87171;";
+    reasons = [
+      "Cardiovascular Emergency (Heart Strain / Attack)",
+      "Acute Respiratory Distress (Severe Lung Condition)",
+      "Neurological Impairment (Sudden Blood Pressure Drop / Stroke Risk)"
+    ];
+    advice = "🚨 <strong>Immediate Action Required:</strong> Kripya bina der kiye turant nearest Hospital ya Emergency Duty Doctor se contact karein!";
+  } 
+  // Moderate Symptoms
+  else if (query.includes('fever') || query.includes('cough') || query.includes('vomit') || query.includes('diarrhea') || query.includes('headache')) {
+    severity = "🟡 MODERATE RISK LEVEL";
+    severityClass = "background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;";
+    reasons = [
+      "Viral / Bacterial Infection (Flu, Typhoid, Dengue)",
+      "Dehydration, Fatigue, ya Extreme Stress",
+      "Seasonal Exposure / Gastric Upset"
+    ];
+    advice = "💊 <strong>Next Step:</strong> Rest karein, ORS/Paani jyada piyein. Agar 24-48 ghante me aaram na mile to Physician ko dikhayein.";
+  } 
+  // Mild Symptoms
+  else {
+    severity = "🟢 LOW RISK / MILD DANGER";
+    severityClass = "background: #dcfce7; color: #166534; border: 1px solid #86efac;";
+    reasons = [
+      "Minor Physical Fatigue / Muscle Strain",
+      "Mild Lack of Sleep ya Hydration Issue",
+      "Normal Body Reaction"
+    ];
+    advice = "🌿 <strong>Next Step:</strong> Sufficient sleep lein, hydrated rahein aur light diet follow karein.";
   }
 
-  if (resultBox) {
-    resultBox.classList.remove('hidden');
-    resultBox.style.marginTop = "12px";
-    resultBox.style.padding = "12px";
-    resultBox.style.background = "#f8fafc";
-    resultBox.style.border = "1px solid #cbd5e1";
-    resultBox.style.borderRadius = "8px";
-
-    resultBox.innerHTML = `
-      <div style="font-size: 0.85rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
-          <strong style="color: #0f172a;">🔎 Physiological Profiling</strong>
-          <span class="badge ${badgeClass}">${severity}</span>
-        </div>
-        <p style="margin: 4px 0;"><strong>Possible Underlying Issue:</strong> ${condition}</p>
-        <p style="color: #475569; margin-bottom: 10px; font-size:0.8rem;">${explanation}</p>
-
-        <div style="display: flex; gap: 8px;">
-          <button class="btn btn-teal" style="flex:1; font-size: 0.75rem; padding: 6px;" onclick="openArogyaAIChat('${input}')">
-            💬 Get Home Remedies & AI Guidance
-          </button>
-          <button class="btn btn-primary" style="flex:1; font-size: 0.75rem; padding: 6px;" onclick="saveSymptomRecord('${condition}', '${severity}')">
-            💾 Save to Records
-          </button>
-        </div>
+  // Display Result UI with AI Bot CTA Button
+  resultBox.classList.remove('hidden');
+  resultBox.innerHTML = `
+    <div style="padding: 14px; border-radius: 12px; margin-top: 12px; ${severityClass}">
+      <strong style="font-size: 0.95rem; display: block; margin-bottom: 6px;">${severity}</strong>
+      
+      <p style="margin: 6px 0; font-weight: 600; font-size: 0.85rem;">🤔 Primary Probable Reasons:</p>
+      <ul style="margin-left: 18px; font-size: 0.8rem; line-height: 1.4;">
+        ${reasons.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+      
+      <div style="margin-top: 10px; font-size: 0.8rem; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.15);">
+        ${advice}
       </div>
-    `;
-  }
+    </div>
+
+    <!-- 🤖 DYNAMIC AI BOT CTA LINK -->
+    <div style="margin-top: 12px; padding: 10px; background: rgba(13, 148, 136, 0.1); border: 1px dashed #0d9488; border-radius: 10px; text-align: center;">
+      <p style="font-size: 0.8rem; color: #0f766e; margin-bottom: 6px; font-weight: 600;">
+        🤖 Need deep medical advice or customized diet & home remedies?
+      </p>
+      <button onclick="openAIChatWithSymptom('${input.replace(/'/g, "\\'")}')" class="btn btn-teal full-width" style="font-size: 0.8rem; padding: 8px;">
+        💬 Chat with Arogya AI Bot for More Details
+      </button>
+    </div>
+  `;
 }
 
-function saveSymptomRecord(condition, severity) {
-  addRecordToTable({
-    date: new Date().toISOString().split('T')[0],
-    title: `Symptom Profile: ${condition}`,
-    category: "Symptom Checkup",
-    doctor: "Arogya Engine",
-    status: severity
-  });
-  alert("✅ Health assessment saved to database!");
+// Helper Function to Open AI Chatbot and Auto-Fill User Query
+function openAIChatWithSymptom(symptomText) {
+  // Open Modal
+  const modal = document.getElementById('aiChatModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+  }
+
+  // Focus and Fill Input Field
+  const chatInput = document.getElementById('aiChatInput');
+  if (chatInput) {
+    chatInput.value = `I am experiencing ${symptomText}. Can you give me more detailed health guidance and precautions?`;
+    chatInput.focus();
+  }
 }
 
 // ==========================================================================
@@ -669,69 +689,77 @@ function closeAIChat() {
   }
 }
 
+// AI Chatbot Logic - Generates Structured, Reassuring English Advice
 function sendUserChatMessage() {
-  const inputEl = document.getElementById('aiChatInput');
+  const chatInput = document.getElementById('aiChatInput');
   const chatHistory = document.getElementById('chatHistory');
-  if (!inputEl || !chatHistory) return;
 
-  const userMsg = inputEl.value.trim();
-  if (!userMsg) return;
+  if (!chatInput || !chatHistory) return;
 
-  const userDiv = document.createElement('div');
-  userDiv.style.alignSelf = "flex-end";
-  userDiv.style.background = "#0d9488";
-  userDiv.style.color = "#ffffff";
-  userDiv.style.padding = "8px 12px";
-  userDiv.style.borderRadius = "8px";
-  userDiv.style.maxWidth = "85%";
-  userDiv.innerText = userMsg;
-  chatHistory.appendChild(userDiv);
+  const userText = chatInput.value.trim();
+  if (!userText) return;
 
-  inputEl.value = "";
+  // 1. Append User Message
+  const userMsgDiv = document.createElement('div');
+  userMsgDiv.style.cssText = "background: #0d9488; color: white; padding: 8px 12px; border-radius: 8px; align-self: flex-end; max-width: 85%; font-size: 0.85rem;";
+  userMsgDiv.innerText = userText;
+  chatHistory.appendChild(userMsgDiv);
+
+  // Clear Input
+  chatInput.value = '';
   chatHistory.scrollTop = chatHistory.scrollHeight;
 
+  // 2. Simulate AI Thinking...
+  const botLoadingDiv = document.createElement('div');
+  botLoadingDiv.style.cssText = "background: #e2e8f0; color: #334155; padding: 8px 12px; border-radius: 8px; align-self: flex-start; max-width: 85%; font-size: 0.85rem;";
+  botLoadingDiv.innerText = "🤖 Analyzing your symptoms...";
+  chatHistory.appendChild(botLoadingDiv);
+  chatHistory.scrollTop = chatHistory.scrollHeight;
+
+  // 3. Generate Reassuring Bot Reply
   setTimeout(() => {
-    const lower = userMsg.toLowerCase();
-    let detailedHTML = "";
+    botLoadingDiv.innerHTML = `
+      <div style="font-family: sans-serif; line-height: 1.4; color: #1e293b;">
+        <p style="font-weight: 700; color: #0d9488; margin-bottom: 6px;">
+          💚 Don't worry! You will be completely fine very soon.
+        </p>
 
-    if (lower.includes("fever") || lower.includes("temperature") || lower.includes("bukhar")) {
-      detailedHTML = `
-        🤖 <strong>Clinical Evaluation & Remedies for Fever:</strong><br><br>
-        🌿 <strong>Home Remedies:</strong><br>
-        &nbsp;&nbsp;1. <strong>Tulsi Kadha:</strong> Drink warm twice daily.<br>
-        &nbsp;&nbsp;2. <strong>Cold Sponge:</strong> Apply on forehead.<br>
-        &nbsp;&nbsp;3. <strong>Hydration:</strong> Drink plenty of warm water or ORS.
-      `;
-    } else if (lower.includes("headache") || lower.includes("migraine") || lower.includes("sir dard")) {
-      detailedHTML = `
-        🤖 <strong>Clinical Evaluation & Remedies for Headache:</strong><br><br>
-        🌿 <strong>Home Remedies:</strong><br>
-        &nbsp;&nbsp;1. Drink 2 glasses of water.<br>
-        &nbsp;&nbsp;2. Apply cold compress on forehead.<br>
-        &nbsp;&nbsp;3. Rest in a dim, silent room.
-      `;
-    } else {
-      detailedHTML = `
-        🤖 <strong>Clinical Evaluation for "${userMsg}":</strong><br><br>
-        🌿 <strong>Recovery Protocol:</strong><br>
-        &nbsp;&nbsp;1. Get proper rest (7-8 hours).<br>
-        &nbsp;&nbsp;2. Stay hydrated.<br>
-        &nbsp;&nbsp;3. Consult a physician if symptoms persist.
-      `;
-    }
+        <p style="margin-bottom: 6px;">
+          <strong>🗓️ Recovery Time:</strong> Common health issues usually resolve in <strong>3 to 5 days</strong> with proper rest and care.
+        </p>
 
-    const aiDiv = document.createElement('div');
-    aiDiv.style.background = "#e2e8f0";
-    aiDiv.style.color = "#0f172a";
-    aiDiv.style.padding = "10px 12px";
-    aiDiv.style.borderRadius = "8px";
-    aiDiv.style.maxWidth = "88%";
-    aiDiv.style.lineHeight = "1.4";
-    aiDiv.innerHTML = detailedHTML;
-    chatHistory.appendChild(aiDiv);
+        <p style="margin-bottom: 4px;"><strong>🤔 Possible Causes:</strong></p>
+        <ul style="margin-left: 16px; margin-bottom: 8px; font-size: 0.8rem;">
+          <li>Weather / Temperature Changes (AC to heat, sudden cold drinks)</li>
+          <li>Low Hydration & Muscle Fatigue</li>
+          <li>Lack of Sleep or Stress</li>
+        </ul>
 
+        <p style="margin-bottom: 4px;"><strong>🥗 Diet Rules:</strong></p>
+        <ul style="margin-left: 16px; margin-bottom: 8px; font-size: 0.8rem;">
+          <li>❌ <strong>Avoid:</strong> Oily, spicy, fried food, cold drinks & junk food.</li>
+          <li>✅ <strong>Eat:</strong> Light khichdi, soups, warm water, coconut water & fresh fruits.</li>
+        </ul>
+
+        <p style="margin-bottom: 4px;"><strong>☕ Quick Home Remedies:</strong></p>
+        <ul style="margin-left: 16px; margin-bottom: 8px; font-size: 0.8rem;">
+          <li>Drink <strong>Ginger-Tulsi Tea</strong> or warm water.</li>
+          <li>Do <strong>warm saltwater gargles</strong> if you have throat soreness.</li>
+          <li>Take <strong>steam</strong> for congestion or headaches.</li>
+          <li>Get <strong>7-8 hours of solid sleep</strong>.</li>
+        </ul>
+
+        <p style="margin-bottom: 6px; font-size: 0.8rem; background: #fef3c7; padding: 6px; border-radius: 6px; border-left: 3px solid #f59e0b;">
+          💊 <strong>Medication Note:</strong> You can take mild OTC tablets like <em>Paracetamol</em> for fever or body aches if needed. Avoid heavy antibiotics without consulting a doctor.
+        </p>
+
+        <p style="font-size: 0.8rem; color: #0f766e; font-weight: 600; margin-top: 4px;">
+          ✨ Stay relaxed, drink plenty of fluids, and give your body some rest!
+        </p>
+      </div>
+    `;
     chatHistory.scrollTop = chatHistory.scrollHeight;
-  }, 600);
+  }, 800);
 }
 // ==========================================================================
 // SIDEBAR TAB SWITCHING LOGIC (Only Show Active Tab Content)
