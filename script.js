@@ -906,3 +906,18 @@ function deleteMedAlarm(index) {
   localStorage.setItem('arogya_alarms', JSON.stringify(activeAlarms));
   renderMedicationList();
 }
+// Dynamic Background Slider (Har 5 second me background badlega)
+const backgroundImages = [
+  'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1920&auto=format&fit=crop', // Doctor
+  'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1920&auto=format&fit=crop', // Fitness
+  'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=1920&auto=format&fit=crop', // Clinic
+  'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1920&auto=format&fit=crop', // Consult
+  'https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?q=80&w=1920&auto=format&fit=crop'  // Lab
+];
+
+let currentBgIndex = 0;
+
+setInterval(() => {
+  currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
+  document.body.style.backgroundImage = `linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(13, 148, 136, 0.75) 100%), url('${backgroundImages[currentBgIndex]}')`;
+}, 5000);

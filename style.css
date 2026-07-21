@@ -5,9 +5,14 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* Base Body with Premium Medical Blend Overlay */
 body {
-  background-color: #f1f5f9;
-  color: #334155;
+  background: 
+    linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(13, 148, 136, 0.75) 100%),
+    url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+  background-size: cover;
+  color: #1e293b;
+  min-height: 100vh;
 }
 
 .dashboard-container {
@@ -15,11 +20,13 @@ body {
   min-height: 100vh;
 }
 
-/* Sidebar Styling */
+/* Glassmorphism Sidebar Styling */
 .sidebar {
   width: 260px;
-  background: #ffffff;
-  border-right: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -39,17 +46,17 @@ body {
 
 .nav-item {
   text-decoration: none;
-  color: #475569;
+  color: #334155;
   padding: 10px 14px;
   border-radius: 8px;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s ease;
 }
 
 .nav-item:hover, .nav-item.active {
-  background-color: #f0fdf4;
-  color: #16a34a;
+  background-color: rgba(13, 148, 136, 0.15);
+  color: #0d9488;
 }
 
 .nav-item.alert { color: #dc2626; }
@@ -64,27 +71,49 @@ body {
   overflow-y: auto;
 }
 
+/* Top Header with Dark Background Contrast */
 .top-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.top-header h1 { font-size: 1.5rem; color: #0f172a; }
-.top-header p { font-size: 0.85rem; color: #64748b; }
+.top-header h1 { 
+  font-size: 1.6rem; 
+  color: #ffffff; 
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.top-header p { 
+  font-size: 0.85rem; 
+  color: #e2e8f0; 
+}
+
+.user-profile span {
+  color: #ffffff;
+  font-weight: 600;
+}
 
 /* Dynamic Layout Grids */
 .grid-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .grid-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 20px; }
 .grid-row-4 { display: grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr; gap: 10px; }
 
-/* Cards */
+/* Frosted Glass Cards */
 .card {
-  background: #ffffff;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
   padding: 20px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.22);
 }
 
 .flex-row { display: flex; gap: 15px; align-items: center; }
@@ -111,6 +140,7 @@ body {
   font-size: 0.85rem;
   margin: 10px 0;
   outline: none;
+  background: #ffffff;
 }
 
 .btn {
@@ -123,14 +153,16 @@ body {
 }
 
 .btn-teal { background: #0d9488; color: #ffffff; }
+.btn-teal:hover { background: #0f766e; }
 .btn-primary { background: #4f46e5; color: #ffffff; }
 .btn-danger { background: #ef4444; color: #ffffff; }
 .btn-dashed {
-  background: transparent;
-  border: 2px dashed #cbd5e1;
-  color: #475569;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px dashed #0d9488;
+  color: #0f766e;
   width: 100%;
   text-align: center;
+  font-weight: 700;
 }
 
 .full-width { width: 100%; }
@@ -165,7 +197,7 @@ body {
 .health-metrics-list { list-style: none; font-size: 0.8rem; width: 100%; }
 .health-metrics-list li { display: flex; justify-content: space-between; margin-bottom: 6px; }
 
-/* Tables */
+/* Tables Design */
 .records-table {
   width: 100%;
   border-collapse: collapse;
@@ -173,11 +205,20 @@ body {
   text-align: left;
 }
 
-.records-table th { background: #f8fafc; padding: 10px; color: #64748b; }
-.records-table td { padding: 12px 10px; border-bottom: 1px solid #f1f5f9; }
+.records-table th { 
+  background: #f1f5f9; 
+  padding: 10px; 
+  color: #0f172a; 
+  font-weight: 700;
+}
+
+.records-table td { 
+  padding: 12px 10px; 
+  border-bottom: 1px solid #e2e8f0; 
+}
+
 .center-text { text-align: center; }
 .text-muted { color: #94a3b8; }
-.hidden { display: none; }
 
 /* Hospital Dynamic List */
 .hospital-list { list-style: none; padding: 0; }
@@ -186,8 +227,9 @@ body {
   background: #fee2e2;
   color: #dc2626;
 }
+
 /* ==========================================================================
-   PREMIUM INSTAGRAM-STYLE AUTHENTICATION OVERLAY
+   PREMIUM AUTHENTICATION OVERLAY
    ========================================================================== */
 .auth-wrapper {
     position: fixed;
@@ -195,7 +237,9 @@ body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0d9488 100%);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(13, 148, 136, 0.85) 100%),
+                url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+    background-size: cover;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -205,12 +249,13 @@ body {
 .auth-card {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border-radius: 20px;
     padding: 35px 30px;
     width: 100%;
     max-width: 400px;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     text-align: center;
 }
 
@@ -267,10 +312,6 @@ body {
     gap: 14px;
 }
 
-.auth-form.hidden {
-    display: none !important;
-}
-
 .form-group {
     position: relative;
     display: flex;
@@ -292,6 +333,7 @@ body {
     font-size: 13px;
     outline: none;
     transition: border 0.2s;
+    background: #ffffff;
 }
 
 .form-group input:focus {
@@ -315,10 +357,11 @@ body {
     background: #0f766e;
 }
 
-/* Initially hide dashboard until logged in */
+/* Visibility Utilities */
 .dashboard-container {
     display: none;
 }
+
 .hidden {
   display: none !important;
 }
