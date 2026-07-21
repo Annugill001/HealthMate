@@ -949,3 +949,138 @@ setInterval(() => {
   currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
   document.body.style.backgroundImage = `linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(13, 148, 136, 0.75) 100%), url('${backgroundImages[currentBgIndex]}')`;
 }, 5000);
+let unreadCount = 0;
+let triggeredWaterSlots = new Set(); // To avoid duplicate alerts in same minute
+
+// 1. Core Dynamic Notification Push System
+function pushNotification(icon, title, message) {
+  // Hide empty list message if present
+  const emptyMsg = document.getElementById('emptyNotifMsg');
+  if (emptyMsg) emptyMsg.remove();
+
+  // Create Toast Container
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toastContainer';
+    document.body.appendChild(container);
+  }
+
+  // Create Toast Popup Card
+  const toast = document.createElement('div');
+  toast.className = 'toast-popup';
+  toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-content">
+      <strong>${title}</strong>
+      <p>${message}</p>
+    </div>
+  `;
+  container.appendChild(toast);
+
+  // Trigger Pop-in animation
+  setTimeout(() => toast.classList.add('show'), 50);
+
+  // Shake Bell Icon
+  const bellBtn = document.getElementById('notificationBtn');
+  if (bellBtn) {
+    bellBtn.classList.add('bell-ring');
+    setTimeout(() => bellBtn.classList.remove('bell-ring'), 600);
+  }
+
+  // Update Badge Counter Dynamically
+  unreadCount++;
+  const badge = document.getElementById('notifBadge');
+  if (badge) {
+    badge.innerText = unreadCount;
+    badge.classList.remove('hidden');
+  }
+
+  // Append to Dropdown List (Top Priority)
+  const notifList = document.getElementById('notifList');
+  if (notifList) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    const newItem = document.createElement('li');
+    newItem.className = 'notif-item unread';
+    newItem.innerHTML = `
+      <span class="notif-icon">${icon}</span>
+      <div>
+        <strong>${title}</strong>
+        <p>${message}</p>
+        <small>${timeStr}</small>
+      </div>
+    `;
+    notifList.insertBefore(newItem, notifList.firstChild);
+  }
+
+  // Remove Toast Card after 4 seconds
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 4000);
+}
+
+// 2. Clear Badge Action
+function clearNotifBadge() {
+  unreadCount = 0;
+  const badge = document.getElementById('notifBadge');
+  if (badge) badge.classList.add('hidden');
+  
+  const unreadItems = document.querySelectorAll('.notif-item.unread');
+  unreadItems.forEach(item => item.classList.remove('unread'));
+}
+
+// 3. Toggle Dropdown
+function toggleNotifications() {
+  const dropdown = document.getElementById('notifDropdown');
+  if (dropdown) dropdown.classList.toggle('hidden');
+}
+
+// 4. ⏰ WATER INTAKE AUTO SCHEDULER (Checks every 30 seconds)
+setInterval(() => {
+  const now = new Date();
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const timeKey = `${hours}:${minutes}`;
+
+  // 8:00 AM Morning Reminder
+  if (hours === 8 && minutes === 0 && !triggeredWaterSlots.has(timeKey)) {
+    triggeredWaterSlots.add(timeKey);
+    pushNotification('🥛', 'Morning Hydration Alert', 'Start your day! Drink 500ml of fresh warm water.');
+  }
+
+  // 3:00 PM Afternoon Reminder
+  if (hours === 15 && minutes === 0 && !triggeredWaterSlots.has(timeKey)) {
+    triggeredWaterSlots.add(timeKey);
+    pushNotification('💧', 'Afternoon Water Intake', 'Stay energized! Time to drink a full glass of water.');
+  }
+
+  // 7:00 PM Evening Reminder
+  if (hours === 19 && minutes === 0 && !triggeredWaterSlots.has(timeKey)) {
+    triggeredWaterSlots.add(timeKey);
+    pushNotification('🌙', 'Evening Hydration Reminder', 'Complete your daily 3L water goal! Have a glass now.');
+  }
+}, 30000);
+
+// 5. 💊 MEDICATION ALARM CREATION TRIGGER
+function addMedFromTab() {
+  const nameInput = document.getElementById('medNameInput');
+  const timeInput = document.getElementById('medTimeInput');
+
+  if (!nameInput || !nameInput.value.trim() || !timeInput || !timeInput.value) {
+    alert('Please enter medicine name and select time!');
+    return;
+  }
+
+  const medName = nameInput.value.trim();
+  const medTime = timeInput.value;
+
+  // Trigger Instant Pop-up Notification & Add to History
+  pushNotification('💊', 'Medicine Alarm Scheduled', `Alarm set for "${medName}" at ${medTime}`);
+
+  // Clear inputs
+  nameInput.value = '';
+  timeInput.value = '';
+}

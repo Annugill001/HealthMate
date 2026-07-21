@@ -96,14 +96,56 @@
     <!-- Main Content Area -->
     <main class="main-content">
       
-      <!-- Top Header -->
+      <!-- Top Header with Interactive Notification Dropdown -->
       <header class="top-header">
         <div>
           <h1>Welcome back, <span class="username">Annu</span> 👋</h1>
           <p>Your clinical health tracking dashboard & diagnostic engine</p>
         </div>
         <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
-          <span>🔔 &nbsp; 👤 <span class="username">Annu</span></span>
+          
+          <!-- 🔔 WORKING NOTIFICATION WRAPPER -->
+          <div class="notification-wrapper" style="position: relative;">
+            <button id="notificationBtn" class="notification-btn" onclick="toggleNotifications()">
+              🔔<span id="notifBadge" class="notif-badge">3</span>
+            </button>
+
+            <!-- NOTIFICATION DROPDOWN MENU -->
+            <div id="notifDropdown" class="notif-dropdown hidden">
+              <div class="notif-header">
+                <h4>Notifications & Alerts</h4>
+                <span class="mark-read-btn" onclick="clearNotifBadge()">Mark as read</span>
+              </div>
+              <ul id="notifList" class="notif-list">
+                <li class="notif-item unread">
+                  <span class="notif-icon">💊</span>
+                  <div>
+                    <strong>Medication Alert</strong>
+                    <p>Time for Paracetamol (500mg) dose.</p>
+                    <small>10 mins ago</small>
+                  </div>
+                </li>
+                <li class="notif-item unread">
+                  <span class="notif-icon">🥛</span>
+                  <div>
+                    <strong>Hydration Reminder</strong>
+                    <p>Drink a glass of warm water.</p>
+                    <small>1 hour ago</small>
+                  </div>
+                </li>
+                <li class="notif-item unread">
+                  <span class="notif-icon">🌙</span>
+                  <div>
+                    <strong>Sleep Score Ready</strong>
+                    <p>Your sleep tracking report is generated.</p>
+                    <small>3 hours ago</small>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <span>👤 <span class="username">Annu</span></span>
           <button onclick="logoutUser()" class="btn-logout" style="background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
             🚪 Log Out
           </button>
