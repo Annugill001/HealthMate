@@ -1,0 +1,188 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.brand h2 { font-size: 1.2rem; color: #0f172a; }
+.brand p { font-size: 0.75rem; color: #64748b; }
+
+.nav-menu { display: flex; flex-direction: column; gap: 6px; }
+
+.nav-item {
+  text-decoration: none;
+  color: #475569;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover, .nav-item.active {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+
+.nav-item.alert { color: #dc2626; }
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-header h1 { font-size: 1.5rem; color: #0f172a; }
+.top-header p { font-size: 0.85rem; color: #64748b; }
+
+/* Dynamic Layout Grids */
+.grid-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 20px; }
+.grid-row-4 { display: grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr; gap: 10px; }
+
+/* Cards */
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.flex-row { display: flex; gap: 15px; align-items: center; }
+
+.stat-value { font-size: 1.8rem; font-weight: 700; color: #0f172a; margin: 4px 0; }
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-warning { background: #fef3c7; color: #d97706; }
+.badge-success { background: #dcfce7; color: #16a34a; }
+
+.sub-text { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+/* Inputs & Buttons */
+.input-field {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin: 10px 0;
+  outline: none;
+}
+
+.btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-teal { background: #0d9488; color: #ffffff; }
+.btn-primary { background: #4f46e5; color: #ffffff; }
+.btn-danger { background: #ef4444; color: #ffffff; }
+.btn-dashed {
+  background: transparent;
+  border: 2px dashed #cbd5e1;
+  color: #475569;
+  width: 100%;
+  text-align: center;
+}
+
+.full-width { width: 100%; }
+.gap-10 { gap: 10px; }
+.margin-top-15 { margin-top: 15px; }
+
+/* Overview Chart & List */
+.overview-body { display: flex; gap: 20px; align-items: center; margin-top: 15px; }
+
+.donut-chart {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: conic-gradient(#f97316 0% 25%, #22c55e 25% 50%, #3b82f6 50% 75%, #ef4444 75% 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chart-center {
+  width: 70px;
+  height: 70px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.75rem;
+}
+
+.health-metrics-list { list-style: none; font-size: 0.8rem; width: 100%; }
+.health-metrics-list li { display: flex; justify-content: space-between; margin-bottom: 6px; }
+
+/* Tables */
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.records-table th { background: #f8fafc; padding: 10px; color: #64748b; }
+.records-table td { padding: 12px 10px; border-bottom: 1px solid #f1f5f9; }
+.center-text { text-align: center; }
+.text-muted { color: #94a3b8; }
+.hidden { display: none; }
+
+/* Hospital Dynamic List */
+.hospital-list { list-style: none; padding: 0; }
+.hospital-item { padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
+.badge-danger {
+  background: #fee2e2;
+  color: #dc2626;
+}

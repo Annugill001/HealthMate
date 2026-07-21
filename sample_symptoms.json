@@ -1,0 +1,35 @@
+
+const symptomDatabase = [
+  {
+    symptom: "headache",
+    associatedConditions: ["Dehydration", "Tension Headache", "Migraine"],
+    followUpQuestion: "Are you also experiencing sensitivity to light or nausea?",
+    preliminaryAdvice: "Ensure you are hydrated and rest in a dim room. If severe, consult a physician."
+  },
+  {
+    symptom: "fatigue",
+    associatedConditions: ["Anemia", "Sleep Deprivation", "Vitamin D Deficiency"],
+    followUpQuestion: "How many hours of sleep did you average over the last 3 days?",
+    preliminaryAdvice: "Monitor your sleep cycle and consider a routine blood check."
+  }
+];
+
+// Interactive Engine Logic
+function analyzeSymptom(userInput) {
+  const inputLower = userInput.toLowerCase();
+  const match = symptomDatabase.find(item => inputLower.includes(item.symptom));
+
+  if (match) {
+    return {
+      found: true,
+      conditions: match.associatedConditions,
+      nextStep: match.followUpQuestion,
+      guidance: match.preliminaryAdvice
+    };
+  }
+
+  return {
+    found: false,
+    message: "I couldn't pinpoint that specific symptom. Try describing it in simpler words (e.g., 'headache', 'fever')."
+  };
+}
