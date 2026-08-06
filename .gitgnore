@@ -1,11 +1,10 @@
-# 1. API Keys & Sensitive Secrets (NEVER push keys to GitHub!)
+
+
+# 1. API Keys & Sensitive Secrets
 .env
-.env.local
-.env.*.local
-*.env
 config.js
 secrets.js
-keys.js
+keys.j
 
 # 2. Node Modules & Dependencies (If using npm or local server)
 node_modules/
