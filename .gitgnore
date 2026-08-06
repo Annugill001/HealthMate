@@ -1,0 +1,47 @@
+# 1. API Keys & Sensitive Secrets (NEVER push keys to GitHub!)
+.env
+.env.local
+.env.*.local
+*.env
+config.js
+secrets.js
+keys.js
+
+# 2. Node Modules & Dependencies (If using npm or local server)
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+npm-debug.log*
+yarn-debug.log*
+
+# 3. Environment & Operating System Junk
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# 4. Code Editors & IDE Settings
+.vscode/
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# 5. Local Database & Storage Files
+*.sqlite
+*.sqlite3
+*.db
+local_storage_dump.json
+
+# 6. Build Outputs & Logs
+dist/
+build/
+*.log
+logs/
