@@ -4,6 +4,13 @@ A comprehensive, client-side Health Monitoring Dashboard and Medical Alarm syste
 
 ---
 
+## 🌐 Live Demo
+
+Check out the live deployed web app here:  
+👉 **[Health Mate Web App](https://health-mate-nu-tan.vercel.app/)**
+
+---
+
 ## ✨ Features
 
 * **📊 Interactive Health Overview & Score Calculator:**
@@ -32,12 +39,13 @@ A comprehensive, client-side Health Monitoring Dashboard and Medical Alarm syste
 
 * **Frontend:** HTML5, CSS3, JavaScript (ES6+)
 * **APIs Used:** Web Speech API, Geolocation API, Web Audio API, Web Notifications API
+* **Deployment:** Vercel
 * **Storage:** Browser `localStorage` (No backend database required)
 
 ---
 
-## 🚀 How to Run
+## 🚀 How to Run Locally
 
-1. Clone or download this repository:
+1. Clone this repository:
    ```bash
-   git clone [https://github.com/your-username/arogya-health-dashboard.git](https://github.com/your-username/arogya-health-dashboard.git)
+   git clone [https://github.com/Annugill001/HeathMate.git](https://github.com/Annugill001/HeathMate.git)
