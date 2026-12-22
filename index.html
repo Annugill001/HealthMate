@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Health Mate - Arogya Clinical Health Engine</title>
-  
-  <!-- FontAwesome Icons CDN -->
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,51 +13,48 @@
   <!-- AUTHENTICATION OVERLAY (LOGIN / SIGNUP) -->
   <div id="auth-container" class="auth-wrapper">
     <div class="auth-card">
-        <div class="auth-brand">
-            <i class="fa-solid fa-heart-pulse"></i>
-            <h2>Health Mate</h2>
-            <p>Arogya</p>
+      <div class="auth-brand">
+        <i class="fa-solid fa-heart-pulse"></i>
+        <h2>Health Mate</h2>
+        <p>Arogya</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Log In</button>
+        <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <form id="form-login" class="auth-form" onsubmit="handleAuthSubmit(event, 'login')">
+        <div class="form-group">
+          <i class="fa-regular fa-user"></i>
+          <input type="text" id="login-username" placeholder="Username or Email" required>
         </div>
-
-        <!-- TOGGLE TABS -->
-        <div class="auth-tabs">
-            <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Log In</button>
-            <button id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+        <div class="form-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="login-password" placeholder="Password" required>
         </div>
+        <button type="submit" class="btn-auth">Log In ➔</button>
+      </form>
 
-        <!-- LOGIN FORM -->
-        <form id="form-login" class="auth-form" onsubmit="handleAuthSubmit(event, 'login')">
-            <div class="form-group">
-                <i class="fa-regular fa-user"></i>
-                <input type="text" id="login-username" placeholder="Username or Email" required>
-            </div>
-            <div class="form-group">
-                <i class="fa-solid fa-lock"></i>
-                <input type="password" id="login-password" placeholder="Password" required>
-            </div>
-            <button type="submit" class="btn-auth">Log In ➔</button>
-        </form>
-
-        <!-- SIGNUP FORM -->
-        <form id="form-signup" class="auth-form hidden" onsubmit="handleAuthSubmit(event, 'signup')">
-            <div class="form-group">
-                <i class="fa-regular fa-user"></i>
-                <input type="text" id="signup-username" placeholder="Full Name" required>
-            </div>
-            <div class="form-group">
-                <i class="fa-regular fa-envelope"></i>
-                <input type="email" id="signup-email" placeholder="Email Address" required>
-            </div>
-            <div class="form-group">
-                <i class="fa-solid fa-lock"></i>
-                <input type="password" id="signup-password" placeholder="Password" required>
-            </div>
-            <div class="form-group">
-                <i class="fa-solid fa-shield-halved"></i>
-                <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
-            </div>
-            <button type="submit" class="btn-auth">Create Account 🚀</button>
-        </form>
+      <form id="form-signup" class="auth-form hidden" onsubmit="handleAuthSubmit(event, 'signup')">
+        <div class="form-group">
+          <i class="fa-regular fa-user"></i>
+          <input type="text" id="signup-username" placeholder="Full Name" required>
+        </div>
+        <div class="form-group">
+          <i class="fa-regular fa-envelope"></i>
+          <input type="email" id="signup-email" placeholder="Email Address" required>
+        </div>
+        <div class="form-group">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="signup-password" placeholder="Password" required>
+        </div>
+        <div class="form-group">
+          <i class="fa-solid fa-shield-halved"></i>
+          <input type="password" id="signup-confirm-password" placeholder="Confirm Password" required>
+        </div>
+        <button type="submit" class="btn-auth">Create Account 🚀</button>
+      </form>
     </div>
   </div>
 
@@ -73,10 +69,9 @@
             <p>Arogya</p>
           </div>
         </div>
-        
-        <!-- FIXED NAV ITEMS WITH DATA-TARGET ATTRIBUTES -->
+
         <nav class="nav-menu">
-          <a href="#" class="nav-item active" data-target="section-dashboard">  Dashboard</a>
+          <a href="#" class="nav-item active" data-target="section-dashboard">🏠 Dashboard</a>
           <a href="#" class="nav-item" data-target="section-symptoms">🩺 Symptoms Checker</a>
           <a href="#" class="nav-item" data-target="section-records">📁 Health Records</a>
           <a href="#" class="nav-item" data-target="section-sleep">🌙 Sleep Tracker</a>
@@ -88,32 +83,29 @@
       <div style="margin-top: 20px; padding: 12px; background: rgba(13, 148, 136, 0.1); border: 1px solid #0d9488; border-radius: 12px; text-align: center;">
         <div style="font-size: 1.5rem; margin-bottom: 4px;">🤖</div>
         <strong style="color: #0d9488; font-size: 0.85rem; display: block;">Arogya AI Assistant</strong>
-        <p style="font-size: 0.7rem; color: #64748b; margin: 4px 0 8px 0;">24/7 Smart Diagnostic & Health Advice</p>
-        <button class="btn btn-teal full-width" style="font-size: 0.75rem; padding: 6px;" onclick="openArogyaAIChat()">💬 Open AI Chat</button>
+        <p style="font-size: 0.7rem; color: #64748b; margin: 4px 0 8px 0;">24/7 Smart Diagnostic &amp; Health Advice</p>
+        <button type="button" class="btn btn-teal full-width" style="font-size: 0.75rem; padding: 6px;" onclick="openArogyaAIChat()">💬 Open AI Chat</button>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <main class="main-content">
-      
-      <!-- Top Header with Interactive Notification Dropdown -->
+
+      <!-- Top Header -->
       <header class="top-header">
         <div>
           <h1>Welcome back, <span class="username">Annu</span> 👋</h1>
-          <p>Your clinical health tracking dashboard & diagnostic engine</p>
+          <p>Your clinical health tracking dashboard &amp; diagnostic engine</p>
         </div>
         <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
-          
-          <!-- 🔔 WORKING NOTIFICATION WRAPPER -->
           <div class="notification-wrapper" style="position: relative;">
-            <button id="notificationBtn" class="notification-btn" onclick="toggleNotifications()">
+            <button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()">
               🔔<span id="notifBadge" class="notif-badge">3</span>
             </button>
 
-            <!-- NOTIFICATION DROPDOWN MENU -->
             <div id="notifDropdown" class="notif-dropdown hidden">
               <div class="notif-header">
-                <h4>Notifications & Alerts</h4>
+                <h4>Notifications &amp; Alerts</h4>
                 <span class="mark-read-btn" onclick="clearNotifBadge()">Mark as read</span>
               </div>
               <ul id="notifList" class="notif-list">
@@ -146,62 +138,63 @@
           </div>
 
           <span>👤 <span class="username">Annu</span></span>
-          <button onclick="logoutUser()" class="btn-logout" style="background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+          <button type="button" onclick="logoutUser()" class="btn-logout" style="background: #fee2e2; color: #ef4444; border: 1px solid #fca5a5; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
             🚪 Log Out
           </button>
         </div>
       </header>
 
-      <!-- 1️⃣ TAB: DASHBOARD -->
+      <!-- 1️⃣ TAB: DASHBOARD (Clean Overview Only) -->
       <div id="section-dashboard" class="dashboard-section">
         <section class="grid-row-2">
           <div class="card">
             <h3>Health Score <small>(Daily Checklist)</small></h3>
             <div class="stat-value" id="healthScoreDisplay">0 <small>/100</small></div>
             <span class="badge badge-warning" id="healthScoreBadge">Poor</span>
-            
+
             <div style="margin-top: 12px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px;">
               <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥛 Drank 2-3L Water (+15 pts)</label>
               <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🥗 Ate Balanced Healthy Meals (+20 pts)</label>
               <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🏋️‍♂️ 30 Mins Exercise / Walk (+20 pts)</label>
               <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 😴 7-8 Hours Slept Well (+20 pts)</label>
               <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🧘‍♀️ 10 Mins Meditation / Unwind (+15 pts)</label>
-              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🚫 Avoided Junk Food & Soda (+10 pts)</label>
+              <label><input type="checkbox" class="health-habit" onchange="calculateHealthScore()"> 🚫 Avoided Junk Food &amp; Soda (+10 pts)</label>
             </div>
           </div>
 
-          <div class="card flex-row">
-            <div class="card-icon" style="font-size: 2rem;">🌙</div>
-            <div class="full-width">
-              <h3>Sleep Tracker</h3>
-              <div class="stat-value" id="sleepTimerDisplay">00h 00m 00s</div>
-              <p class="sub-text" id="sleepStatusText" style="font-weight: 600; color: #64748b;">Tracker Stopped</p>
-              <div style="margin-top: 10px; display: flex; gap: 10px;">
-                <button class="btn btn-primary" onclick="startSleep()">Sleep Now 😴</button>
-                <button class="btn btn-danger" onclick="stopSleep()">Wake Up 🌅</button>
-              </div>
+          <div class="card">
+            <h3>Medicine Reminders &amp; Alarm</h3>
+            <div id="dashboardReminderBanner" class="alarm-banner hidden">
+              <span id="dashboardReminderText"></span>
+              <button type="button" class="btn btn-danger" onclick="stopActiveAlarm()">Stop</button>
+            </div>
+            <div id="dashboardMedReminders" class="margin-top-15">
+              <p class="sub-text text-muted">No reminders loaded yet.</p>
+            </div>
+            <div style="margin-top: 12px;">
+              <button type="button" class="btn btn-teal full-width" onclick="addMedicationAlarm()">⏰ Set Voice Medicine Alarm</button>
             </div>
           </div>
         </section>
 
-        <section class="grid-row-3 margin-top-15">
+        <section class="grid-row-2 margin-top-15">
           <div class="card">
-            <h3>Clinical Symptom Checker</h3>
-            <p class="sub-text">Describe your symptoms for deep physiological profiling.</p>
-            <input type="text" id="symptomInput" class="input-field" placeholder="Type symptoms to analyze...">
-            <button class="btn btn-teal full-width" onclick="handleAnalyze()">Evaluate Symptoms</button>
-            <div id="symptomResult" class="result-box hidden"></div>
+            <h3>Nearby Hospitals</h3>
+            <p class="sub-text">Allow browser location for exact distance, or use default area fallback.</p>
+            <button type="button" class="btn btn-teal" onclick="findNearbyHospitals()">
+              📍 Find Near Me
+            </button>
+            <div id="hospitalResults" class="margin-top-15">
+              <p class="sub-text text-muted">Click "Find Near Me" to scan location.</p>
+            </div>
           </div>
 
           <div class="card">
-            <h3>Quick Actions & Alarms</h3>
-            <button class="btn btn-dashed margin-top-15" onclick="findNearbyHospitals()">
-              📍 Find Nearby Emergency Facilities
-            </button>
-            <div style="margin-top: 15px;">
-              <button class="btn btn-teal full-width" onclick="addMedicationAlarm()">⏰ Set Voice Medicine Alarm</button>
+            <h3>Recent Health Records</h3>
+            <p class="sub-text">Latest saved reports &amp; prescriptions.</p>
+            <div id="dashboardRecordSummary" class="margin-top-15">
+              <p class="sub-text text-muted">No health records logged yet.</p>
             </div>
-            <div id="hospitalResults" class="margin-top-15"></div>
           </div>
         </section>
       </div>
@@ -215,12 +208,12 @@
           <div style="margin-top: 15px;">
             <input type="text" id="symptomInputTab" class="input-field" placeholder="e.g. Fever, Headache, Chest Pain...">
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Fever 🤒')">+ Fever</button>
-              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Headache 🤕')">+ Headache</button>
-              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Cough 😷')">+ Cough</button>
-              <button class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Chest Pain 💔')">+ Chest Pain</button>
+              <button type="button" class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Fever 🤒')">+ Fever</button>
+              <button type="button" class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Headache 🤕')">+ Headache</button>
+              <button type="button" class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Cough 😷')">+ Cough</button>
+              <button type="button" class="btn" style="background:#e2e8f0; font-size:0.75rem;" onclick="appendSymptom('Chest Pain 💔')">+ Chest Pain</button>
             </div>
-            <button class="btn btn-teal full-width" onclick="analyzeSymptomsFromTab()">Evaluate Clinical Condition 🩺</button>
+            <button type="button" class="btn btn-teal full-width" onclick="analyzeSymptomsFromTab()">Evaluate Clinical Condition 🩺</button>
           </div>
           <div id="symptomTabResult" class="margin-top-15 hidden"></div>
         </section>
@@ -231,7 +224,7 @@
         <section class="card">
           <h3>📁 Live Health Records Database</h3>
           <p class="sub-text">Secure digital repository for patient diagnostic history and medical files.</p>
-          
+
           <form id="recordForm" class="record-form grid-row-4 margin-top-15">
             <input type="text" id="recordTitle" class="input-field" placeholder="Record Title (e.g. Blood Test)" required>
             <select id="recordCategory" class="input-field">
@@ -273,9 +266,10 @@
           <div style="margin-top: 20px; text-align: center; padding: 30px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
             <div style="font-size: 3rem; margin-bottom: 10px;">🌙</div>
             <h2 id="sleepTimerDisplayTab" style="font-size: 2.2rem; color: #0f172a;">00h 00m 00s</h2>
+            <p class="sub-text" id="sleepStatusText" style="font-weight: 600; color: #64748b;">Tracker Stopped</p>
             <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
-              <button class="btn btn-primary" onclick="startSleep()">Start Sleeping 😴</button>
-              <button class="btn btn-danger" onclick="stopSleep()">Wake Up & Save 🌅</button>
+              <button type="button" class="btn btn-primary" onclick="startSleep()">Start Sleeping 😴</button>
+              <button type="button" class="btn btn-danger" onclick="stopSleep()">Wake Up &amp; Save 🌅</button>
             </div>
           </div>
         </section>
@@ -284,12 +278,12 @@
       <!-- 5️⃣ TAB: MEDICATIONS -->
       <div id="section-medications" class="dashboard-section hidden">
         <section class="card">
-          <h3>💊 Active Prescriptions & Smart Alarms</h3>
+          <h3>💊 Active Prescriptions &amp; Smart Alarms</h3>
           <p class="sub-text">Schedule your daily medicines with automatic alerts.</p>
           <div style="margin-top: 20px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px;">
             <input type="text" id="medNameInput" class="input-field" placeholder="Medicine Name (e.g. Paracetamol)">
             <input type="time" id="medTimeInput" class="input-field">
-            <button class="btn btn-teal" onclick="addMedFromTab()">Set Alarm ⏰</button>
+            <button type="button" class="btn btn-teal" onclick="addMedFromTab()">Set Alarm ⏰</button>
           </div>
           <div id="medListContainer" style="margin-top: 15px;"></div>
         </section>
@@ -299,7 +293,7 @@
       <div id="aiChatModal" class="card margin-top-15 hidden" style="border: 2px solid #0d9488; background: #f8fafc; padding: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">
           <h3 style="color: #0d9488; margin: 0; font-size: 1rem;">🤖 Arogya AI Health Consultant</h3>
-          <button onclick="closeAIChat()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b;">✖</button>
+          <button type="button" onclick="closeAIChat()" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b;">✖</button>
         </div>
         <div id="chatHistory" style="height: 220px; overflow-y: auto; padding: 10px 0; font-size: 0.85rem; display: flex; flex-direction: column; gap: 10px;">
           <div style="background: #e2e8f0; padding: 8px 12px; border-radius: 8px; max-width: 85%;">
@@ -308,32 +302,10 @@
         </div>
         <div style="display: flex; gap: 8px; margin-top: 10px;">
           <input type="text" id="aiChatInput" class="input-field" placeholder="Ask Arogya AI..." style="margin: 0;" onkeypress="if(event.key === 'Enter') sendUserChatMessage()">
-          <button class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
+          <button type="button" class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
         </div>
       </div>
-<section id="section-dashboard" class="dashboard-section">
-        <div class="grid-row-2 margin-top-15">
-          <div class="card">
-            <h3>Medicine Reminders &amp; Alarm</h3>
-            <div id="dashboardReminderBanner" class="alarm-banner hidden">
-              <span id="dashboardReminderText"></span>
-              <button type="button" class="btn btn-danger" onclick="stopActiveAlarm()">Stop</button>
-            </div>
-            <div id="dashboardMedReminders" class="margin-top-15">
-              <p class="sub-text text-muted">No reminders loaded yet.</p>
-            </div>
-          </div>
 
-          <div class="card">
-            <h3>Nearby Hospitals</h3>
-            <button type="button" class="btn btn-teal" onclick="findNearbyHospitals()">
-              Find Near Me
-            </button>
-            <div id="hospitalResults" class="margin-top-15">
-              <p class="sub-text text-muted">Click "Find Near Me" to scan location.</p>
-            </div>
-          </div>
-        </div>
     </main>
   </div>
 

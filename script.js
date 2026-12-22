@@ -1,6 +1,3 @@
-// ==========================================================================
-// AROGYA HEALTH DASHBOARD SYSTEM - MAIN ENGINE
-// ==========================================================================
 
 const API_BASE = "http://localhost:8080/api";
 
@@ -20,9 +17,7 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// ==========================================================================
 // 1. AUTHENTICATION & SESSION MANAGEMENT
-// ==========================================================================
 
 function switchAuthTab(type) {
   const loginTab = document.getElementById("tab-login");
@@ -79,9 +74,9 @@ function logoutUser() {
   location.reload();
 }
 
-// ==========================================================================
+
 // 2. INITIALIZATION & NAVIGATION
-// ==========================================================================
+
 
 document.addEventListener("DOMContentLoaded", () => {
   if (currentUser) {
@@ -198,9 +193,9 @@ function calculateHealthScore() {
   }
 }
 
-// ==========================================================================
+
 // 3. LIVE SLEEP TRACKER ENGINE
-// ==========================================================================
+
 
 function checkActiveSleepState() {
   const startTimeStr = localStorage.getItem("arogya_sleep_start");
@@ -307,9 +302,7 @@ function updateClockDisplay() {
   }
 }
 
-// ==========================================================================
 // 4. MEDICATION ALARM SYSTEM
-// ==========================================================================
 
 function saveAlarm(medName, formattedTime) {
   activeAlarms = JSON.parse(localStorage.getItem("arogya_alarms")) || [];
@@ -510,9 +503,7 @@ function showReminderBanner(msg) {
   }
 }
 
-// ==========================================================================
 // 5. LIVE AI SYMPTOM EVALUATOR & CHATBOT (BACKEND :8080)
-// ==========================================================================
 
 async function callBackendAI(endpoint, payload) {
   const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -657,9 +648,14 @@ async function sendUserChatMessage() {
   chatHistory.scrollTop = chatHistory.scrollHeight;
 }
 
-// ==========================================================================
 // 6. DISTANCE-SORTED LIVE GPS HOSPITAL FINDER
-// ==========================================================================
+
+
+const FALLBACK_HOSPITAL_COORDS = {
+  lat: 26.4018,
+  lon: 75.8648,
+  label: "Vanasthali / Niwai default area"
+};
 
 function distanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -716,47 +712,87 @@ async function fetchHospitalsNear(lat, lon) {
     .sort((a, b) => a.km - b.km);
 }
 
+async function renderHospitalsAtLocation(lat, lon, statusNote, showRetry = false) {
+  const out = document.getElementById("hospitalResults");
+  if (!out) return;
+
+  const gmaps = `https://www.google.com/maps/search/hospitals+near+me/@${lat},${lon},14z`;
+  const topLink = `<a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="btn btn-teal full-width" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px;">Open Google Maps Near Me ↗</a>`;
+  const retryBtn = showRetry
+    ? `<button type="button" class="btn" style="background:#e2e8f0;margin-bottom:10px;" onclick="findNearbyHospitals()">🔄 Retry GPS Location</button>`
+    : "";
+  const noteHtml = `<p class="sub-text" style="color:#92400e;margin-bottom:8px;">${escapeHtml(statusNote)}</p>`;
+
+  try {
+    const list = await fetchHospitalsNear(lat, lon);
+    if (!list.length) {
+      out.innerHTML = `${noteHtml}${retryBtn}${topLink}<p class="sub-text">No OSM facilities returned for (${lat.toFixed(4)}, ${lon.toFixed(4)}).</p>`;
+      return;
+    }
+
+    out.innerHTML =
+      noteHtml +
+      retryBtn +
+      topLink +
+      `<ul style="list-style:none;display:grid;gap:8px;">` +
+      list
+        .map(
+          (h) => `
+          <li style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;display:flex;justify-content:space-between;gap:8px;">
+            <span><strong>${escapeHtml(h.name)}</strong> (${h.km.toFixed(1)} km)</span>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}" target="_blank" rel="noopener noreferrer">Directions</a>
+          </li>`
+        )
+        .join("") +
+      `</ul>`;
+  } catch (err) {
+    out.innerHTML = `${noteHtml}${retryBtn}${topLink}<p class="sub-text" style="color:#dc2626;">Map lookup failed: ${escapeHtml(err.message)}</p>`;
+  }
+}
+
 function findNearbyHospitals() {
   const out = document.getElementById("hospitalResults");
-  if (!out || !navigator.geolocation) return;
+  if (!out) return;
+
+  if (!navigator.geolocation) {
+    renderHospitalsAtLocation(
+      FALLBACK_HOSPITAL_COORDS.lat,
+      FALLBACK_HOSPITAL_COORDS.lon,
+      `Geolocation unsupported. Showing ${FALLBACK_HOSPITAL_COORDS.label}.`
+    );
+    return;
+  }
+
   out.innerHTML = `<p class="sub-text">📡 Fetching GPS location...</p>`;
 
   navigator.geolocation.getCurrentPosition(
     async ({ coords }) => {
-      const { latitude: lat, longitude: lon } = coords;
-      const gmaps = `https://www.google.com/maps/search/hospitals+near+me/@${lat},${lon},14z`;
-      const list = await fetchHospitalsNear(lat, lon);
-
-      const topLink = `<a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="btn btn-teal full-width" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px;">Open Google Maps Near Me ↗</a>`;
-      if (!list.length) {
-        out.innerHTML = `${topLink}<p class="sub-text">No OSM facilities returned for (${lat.toFixed(4)}, ${lon.toFixed(4)}).</p>`;
-        return;
-      }
-
-      out.innerHTML =
-        topLink +
-        `<ul style="list-style:none;display:grid;gap:8px;">` +
-        list
-          .map(
-            (h) => `
-            <li style="padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;display:flex;justify-content:space-between;gap:8px;">
-              <span><strong>${escapeHtml(h.name)}</strong> (${h.km.toFixed(1)} km)</span>
-              <a href="https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lon}" target="_blank" rel="noopener noreferrer">Directions</a>
-            </li>`
-          )
-          .join("") +
-        `</ul>`;
+      await renderHospitalsAtLocation(
+        coords.latitude,
+        coords.longitude,
+        "Using your live GPS location."
+      );
     },
-    (err) => {
-      out.innerHTML = `<p class="sub-text" style="color:#dc2626;">Location blocked: ${escapeHtml(err.message)}</p>`;
+    async (err) => {
+      const reason =
+        err.code === 1
+          ? "Browser location permission is blocked/denied (enable Location in site settings for exact GPS)."
+          : err.code === 2
+          ? "GPS signal unavailable."
+          : "Location request timed out.";
+
+      await renderHospitalsAtLocation(
+        FALLBACK_HOSPITAL_COORDS.lat,
+        FALLBACK_HOSPITAL_COORDS.lon,
+        `${reason} Showing ${FALLBACK_HOSPITAL_COORDS.label}.`,
+        true
+      );
     },
     { enableHighAccuracy: true, timeout: 12000 }
   );
 }
 
-// ==========================================================================
 // 7. HEALTH RECORDS DATABASE ENGINE
-// ==========================================================================
 
 function addRecordToTable(record) {
   const tableBody = document.getElementById("recordsTableBody");
@@ -807,9 +843,9 @@ function loadSavedRecords() {
   records.slice().reverse().forEach((rec) => addRecordToTable(rec));
 }
 
-// ==========================================================================
+
 // 8. BACKGROUND SLIDER & NOTIFICATION SYSTEM
-// ==========================================================================
+
 
 const backgroundImages = [
   "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1920&auto=format&fit=crop",
@@ -908,3 +944,52 @@ setInterval(() => {
     pushNotification("🌙", "Evening Hydration Reminder", "Finish your daily water goal.");
   }
 }, 30000);
+
+// Sync Dashboard summary cards from localStorage
+function refreshDashboardOverview() {
+  const medBox = document.getElementById("dashboardMedSummary");
+  const recBox = document.getElementById("dashboardRecordSummary");
+
+  if (medBox) {
+    const meds = JSON.parse(localStorage.getItem("arogya_meds") || localStorage.getItem("medications") || "[]");
+    medBox.innerHTML = meds.length
+      ? meds.slice(0, 3).map(m => `<div>• <strong>${escapeHtml(m.name || m.medicineName || "Medicine")}</strong> — ${escapeHtml(m.time || m.scheduledTime || "")}</div>`).join("")
+      : "No active alarms scheduled.";
+  }
+
+  if (recBox) {
+    const recs = JSON.parse(localStorage.getItem("arogya_records") || localStorage.getItem("healthRecords") || "[]");
+    recBox.innerHTML = recs.length
+      ? recs.slice(0, 3).map(r => `<div>• <strong>${escapeHtml(r.title || "Record")}</strong> (${escapeHtml(r.date || r.recordDate || "Recent")})</div>`).join("")
+      : "No health records added yet.";
+  }
+}
+document.addEventListener("DOMContentLoaded", refreshDashboardOverview);
+
+function renderMarkdownLite(text = "") {
+  const safe = String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return safe
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>")
+    .replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>")
+    .replace(/(<li>.*<\/li>)/gs, "<ul style='margin:6px 0 6px 18px;'>$1</ul>")
+    .replace(/\n/g, "<br>");
+}
+
+async function pingBackendStatus(elId = "backendStatusPill") {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  try {
+    const res = await fetch("http://localhost:8080/api/ai/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symptoms: "ping" })
+    });
+    el.textContent = res.ok ? "AI API: Online" : "AI API: Check Key";
+  } catch {
+    el.textContent = "AI API: Offline";
+  }
+}
