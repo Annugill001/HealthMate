@@ -1,0 +1,12 @@
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/ArogyaApplication.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/controller/HealthController.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/controller/RecordController.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/model/HealthRecord.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/model/Medication.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/model/SleepLog.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/model/User.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/repository/HealthRecordRepository.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/repository/MedicationRepository.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/repository/SleepLogRepository.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/repository/UserRepository.java
+/Users/annu/Desktop/aimlcd/arogya-backend/src/main/java/com/arogya/service/AIService.java

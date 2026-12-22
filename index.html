@@ -311,7 +311,29 @@
           <button class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
         </div>
       </div>
+<section id="section-dashboard" class="dashboard-section">
+        <div class="grid-row-2 margin-top-15">
+          <div class="card">
+            <h3>Medicine Reminders &amp; Alarm</h3>
+            <div id="dashboardReminderBanner" class="alarm-banner hidden">
+              <span id="dashboardReminderText"></span>
+              <button type="button" class="btn btn-danger" onclick="stopActiveAlarm()">Stop</button>
+            </div>
+            <div id="dashboardMedReminders" class="margin-top-15">
+              <p class="sub-text text-muted">No reminders loaded yet.</p>
+            </div>
+          </div>
 
+          <div class="card">
+            <h3>Nearby Hospitals</h3>
+            <button type="button" class="btn btn-teal" onclick="findNearbyHospitals()">
+              Find Near Me
+            </button>
+            <div id="hospitalResults" class="margin-top-15">
+              <p class="sub-text text-muted">Click "Find Near Me" to scan location.</p>
+            </div>
+          </div>
+        </div>
     </main>
   </div>
 
