@@ -100,7 +100,7 @@
         <div class="user-profile" style="display: flex; align-items: center; gap: 15px;">
           <div class="notification-wrapper" style="position: relative;">
             <button type="button" id="notificationBtn" class="notification-btn" onclick="toggleNotifications()">
-              🔔<span id="notifBadge" class="notif-badge">3</span>
+              🔔<span id="notifBadge" class="notif-badge hidden">0</span>
             </button>
 
             <div id="notifDropdown" class="notif-dropdown hidden">
@@ -109,28 +109,11 @@
                 <span class="mark-read-btn" onclick="clearNotifBadge()">Mark as read</span>
               </div>
               <ul id="notifList" class="notif-list">
-                <li class="notif-item unread">
-                  <span class="notif-icon">💊</span>
+                <li id="emptyNotifMsg" class="notif-item">
+                  <span class="notif-icon">ℹ️</span>
                   <div>
-                    <strong>Medication Alert</strong>
-                    <p>Time for Paracetamol (500mg) dose.</p>
-                    <small>10 mins ago</small>
-                  </div>
-                </li>
-                <li class="notif-item unread">
-                  <span class="notif-icon">🥛</span>
-                  <div>
-                    <strong>Hydration Reminder</strong>
-                    <p>Drink a glass of warm water.</p>
-                    <small>1 hour ago</small>
-                  </div>
-                </li>
-                <li class="notif-item unread">
-                  <span class="notif-icon">🌙</span>
-                  <div>
-                    <strong>Sleep Score Ready</strong>
-                    <p>Your sleep tracking report is generated.</p>
-                    <small>3 hours ago</small>
+                    <strong>No alerts yet</strong>
+                    <p>Live medication alarms, hydration reminders, and updates will appear here.</p>
                   </div>
                 </li>
               </ul>

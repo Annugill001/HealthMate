@@ -1,10 +1,11 @@
-
 const API_BASE = "http://localhost:8080/api";
+const NOTIF_STORAGE_KEY = "arogya_notifications";
 
 let currentUser = localStorage.getItem("arogya_logged_user") || null;
 let activeAlarms = JSON.parse(localStorage.getItem("arogya_alarms")) || [];
 let sleepTicker = null;
 let alarmSoundLoop = null;
+let activeAudioCtx = null;
 let unreadCount = 0;
 const triggeredWaterSlots = new Set();
 
@@ -84,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadSavedRecords();
+  loadSavedNotifications();
   checkActiveSleepState();
   renderMedicationList();
 
@@ -166,30 +168,39 @@ function calculateHealthScore() {
 
   if (scoreDisplay) scoreDisplay.innerHTML = `${totalScore} <small>/100</small>`;
 
-  if (badge && overviewStatusText) {
-    badge.style.background = "";
-    badge.style.color = "";
-    if (totalScore < 40) {
-      badge.innerText = "Poor";
-      badge.className = "badge badge-warning";
-      overviewStatusText.innerText = "Poor";
-    } else if (totalScore < 70) {
-      badge.innerText = "Fair";
-      badge.className = "badge";
-      badge.style.background = "#fef08a";
-      badge.style.color = "#a16207";
-      overviewStatusText.innerText = "Fair";
-    } else if (totalScore < 90) {
-      badge.innerText = "Good";
-      badge.className = "badge badge-success";
-      overviewStatusText.innerText = "Good";
-    } else {
-      badge.innerText = "Excellent 🌟";
-      badge.className = "badge badge-success";
-      badge.style.background = "#bbf7d0";
-      badge.style.color = "#15803d";
-      overviewStatusText.innerText = "Optimal";
-    }
+  let label = "Poor";
+  let badgeClass = "badge badge-warning";
+  let bg = "";
+  let color = "";
+  let overviewLabel = "Poor";
+
+  if (totalScore >= 90) {
+    label = "Excellent 🌟";
+    badgeClass = "badge badge-success";
+    bg = "#bbf7d0";
+    color = "#15803d";
+    overviewLabel = "Optimal";
+  } else if (totalScore >= 70) {
+    label = "Good";
+    badgeClass = "badge badge-success";
+    overviewLabel = "Good";
+  } else if (totalScore >= 40) {
+    label = "Fair";
+    badgeClass = "badge";
+    bg = "#fef08a";
+    color = "#a16207";
+    overviewLabel = "Fair";
+  }
+
+  if (badge) {
+    badge.innerText = label;
+    badge.className = badgeClass;
+    badge.style.background = bg;
+    badge.style.color = color;
+  }
+
+  if (overviewStatusText) {
+    overviewStatusText.innerText = overviewLabel;
   }
 }
 
@@ -274,6 +285,7 @@ function stopSleep() {
     doctor: "Arogya Auto System",
     status: "Completed"
   });
+  pushNotification("🌙", "Sleep Session Saved", `Logged ${formattedDuration} (${rating}).`);
 
   alert(`☀️ Good Morning!\n\n⏱️ Total Sleep Duration: ${formattedDuration}\n📊 Sleep Quality: ${rating}\n\n💡 ${advice}`);
 }
@@ -332,6 +344,7 @@ function addMedicationAlarm() {
     doctor: "User Alarm",
     status: "Alarm Active ⏰"
   });
+  pushNotification("💊", "Medicine Alarm Scheduled", `Alarm set for "${medName.trim()}" at ${formattedTime}`);
 
   alert(`⏰ Alarm set for ${medName.trim()} at ${formattedTime}. Keep this tab open.`);
 }
@@ -404,7 +417,7 @@ setInterval(() => {
       alarm.triggered = true;
       changed = true;
 
-      playAlarmBeepSound();
+      startAlarmBeepLoop();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const speech = new SpeechSynthesisUtterance(`Time to take your medicine, ${alarm.name}`);
@@ -414,6 +427,7 @@ setInterval(() => {
 
       triggerAlarmBanner(alarm.name, alarm.time);
       showReminderBanner(`⏰ Time for ${alarm.name} (${alarm.time})`);
+      pushNotification("⏰", "Medication Alert", `Time to take ${alarm.name} (${alarm.time}).`);
 
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("⏰ Medicine Reminder!", { body: `Take ${alarm.name}` });
@@ -429,19 +443,30 @@ setInterval(() => {
 function playAlarmBeepSound() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const audioCtx = new AudioCtx();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    if (!activeAudioCtx || activeAudioCtx.state === "closed") {
+      activeAudioCtx = new AudioCtx();
+    }
+    if (activeAudioCtx.state === "suspended") {
+      activeAudioCtx.resume().catch(() => {});
+    }
+    const osc = activeAudioCtx.createOscillator();
+    const gain = activeAudioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(880, activeAudioCtx.currentTime);
+    gain.gain.setValueAtTime(0.35, activeAudioCtx.currentTime);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(activeAudioCtx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + 1.5);
+    osc.stop(activeAudioCtx.currentTime + 0.6);
   } catch (e) {
     console.log("Audio blocked:", e);
   }
+}
+
+function startAlarmBeepLoop() {
+  clearInterval(alarmSoundLoop);
+  playAlarmBeepSound();
+  alarmSoundLoop = setInterval(playAlarmBeepSound, 2200);
 }
 
 function triggerAlarmBanner(medName, time) {
@@ -491,6 +516,10 @@ function renderReminderCards(meds) {
 function stopActiveAlarm() {
   clearInterval(alarmSoundLoop);
   alarmSoundLoop = null;
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  document.getElementById("arogyaLiveAlarmBox")?.remove();
   document.getElementById("dashboardReminderBanner")?.classList.add("hidden");
 }
 
@@ -844,7 +873,7 @@ function loadSavedRecords() {
 }
 
 
-// 8. BACKGROUND SLIDER & NOTIFICATION SYSTEM
+// 8. BACKGROUND SLIDER & REAL NOTIFICATION SYSTEM
 
 
 const backgroundImages = [
@@ -861,8 +890,60 @@ setInterval(() => {
   document.body.style.backgroundImage = `linear-gradient(135deg, rgba(15, 23, 42, 0.82) 0%, rgba(13, 148, 136, 0.75) 100%), url('${backgroundImages[currentBgIndex]}')`;
 }, 5000);
 
+function renderNotificationList(items) {
+  const notifList = document.getElementById("notifList");
+  const badge = document.getElementById("notifBadge");
+  if (!notifList) return;
+
+  if (!items.length) {
+    notifList.innerHTML = `
+      <li id="emptyNotifMsg" class="notif-item">
+        <span class="notif-icon">ℹ️</span>
+        <div>
+          <strong>No alerts yet</strong>
+          <p>Live medication alarms, hydration reminders, and updates will appear here.</p>
+        </div>
+      </li>`;
+    unreadCount = 0;
+    if (badge) {
+      badge.innerText = "0";
+      badge.classList.add("hidden");
+    }
+    return;
+  }
+
+  notifList.innerHTML = items
+    .map(
+      (n) => `
+      <li class="notif-item ${n.unread ? "unread" : ""}">
+        <span class="notif-icon">${escapeHtml(n.icon)}</span>
+        <div>
+          <strong>${escapeHtml(n.title)}</strong>
+          <p>${escapeHtml(n.message)}</p>
+          <small>${escapeHtml(n.time)}</small>
+        </div>
+      </li>`
+    )
+    .join("");
+
+  unreadCount = items.filter((n) => n.unread).length;
+  if (badge) {
+    badge.innerText = String(unreadCount);
+    badge.classList.toggle("hidden", unreadCount === 0);
+  }
+}
+
+function loadSavedNotifications() {
+  const saved = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || "[]");
+  renderNotificationList(saved);
+}
+
 function pushNotification(icon, title, message) {
-  document.getElementById("emptyNotifMsg")?.remove();
+  const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const saved = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || "[]");
+  saved.unshift({ icon, title, message, time: timeStr, unread: true });
+  const trimmed = saved.slice(0, 25);
+  localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(trimmed));
 
   let container = document.getElementById("toastContainer");
   if (!container) {
@@ -889,28 +970,7 @@ function pushNotification(icon, title, message) {
     setTimeout(() => bellBtn.classList.remove("bell-ring"), 600);
   }
 
-  unreadCount++;
-  const badge = document.getElementById("notifBadge");
-  if (badge) {
-    badge.innerText = String(unreadCount);
-    badge.classList.remove("hidden");
-  }
-
-  const notifList = document.getElementById("notifList");
-  if (notifList) {
-    const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const newItem = document.createElement("li");
-    newItem.className = "notif-item unread";
-    newItem.innerHTML = `
-      <span class="notif-icon">${escapeHtml(icon)}</span>
-      <div>
-        <strong>${escapeHtml(title)}</strong>
-        <p>${escapeHtml(message)}</p>
-        <small>${escapeHtml(timeStr)}</small>
-      </div>
-    `;
-    notifList.prepend(newItem);
-  }
+  renderNotificationList(trimmed);
 
   setTimeout(() => {
     toast.classList.remove("show");
@@ -919,9 +979,12 @@ function pushNotification(icon, title, message) {
 }
 
 function clearNotifBadge() {
-  unreadCount = 0;
-  document.getElementById("notifBadge")?.classList.add("hidden");
-  document.querySelectorAll(".notif-item.unread").forEach((item) => item.classList.remove("unread"));
+  const saved = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || "[]").map((n) => ({
+    ...n,
+    unread: false
+  }));
+  localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(saved));
+  renderNotificationList(saved);
 }
 
 function toggleNotifications() {
