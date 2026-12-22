@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(100) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS health_records (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT,
+  record_date DATE NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  category VARCHAR(100),
+  doctor_name VARCHAR(150),
+  status VARCHAR(100),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS medications (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT,
+  medicine_name VARCHAR(150) NOT NULL,
+  scheduled_time VARCHAR(20) NOT NULL,
+  triggered BOOLEAN DEFAULT FALSE,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS sleep_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT,
+  sleep_start BIGINT NOT NULL,
+  sleep_end BIGINT,
+  duration_label VARCHAR(50),
+  rating VARCHAR(50),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
