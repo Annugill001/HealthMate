@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8080/api";
+const API_BASE = "https://healthmate-1-xga2.onrender.com/api";
 const NOTIF_STORAGE_KEY = "arogya_notifications";
 
 let currentUser = localStorage.getItem("arogya_logged_user") || null;
@@ -1046,7 +1046,7 @@ async function pingBackendStatus(elId = "backendStatusPill") {
   const el = document.getElementById(elId);
   if (!el) return;
   try {
-    const res = await fetch("http://localhost:8080/api/ai/analyze", {
+    const res = await fetch("https://healthmate-1-xga2.onrender.com/api/ai/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ symptoms: "ping" })
