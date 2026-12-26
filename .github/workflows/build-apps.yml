@@ -1,0 +1,90 @@
+name: Build Android APK & macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-app/**'
+      - 'macos-app/**'
+      - '.github/workflows/build-apps.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Copy APK
+        run: cp android-app/app/build/outputs/apk/debug/app-debug.apk HealthMate-Android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HealthMate-Android
+          path: HealthMate-Android.apk
+
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build universal macOS DMG
+        working-directory: macos-app
+        run: chmod +x build-dmg.sh && ./build-dmg.sh
+
+      - name: Copy DMG
+        run: cp macos-app/build/HealthMate-macOS.dmg HealthMate-macOS.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HealthMate-macOS
+          path: HealthMate-macOS.dmg
+
+  publish-release:
+    needs: [ build-android, build-macos ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish direct-download GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest artifacts/HealthMate-Android.apk artifacts/HealthMate-macOS.dmg --clobber
+          else
+            NOTES=$(cat <<'EOF'
+          Direct downloads for **Health Mate — Arogya** (Made by Annu Gill):
+
+          - **Android (`.apk`)**: `HealthMate-Android.apk` — Open on Android and allow installing from browser/files.
+          - **macOS (`.dmg`, Apple Silicon + Intel)**: `HealthMate-macOS.dmg` — Drag **Health Mate** into **Applications**. On first open, right-click → **Open** (or System Settings → Privacy & Security → **Open Anyway**) since the app is unsigned.
+
+          Both apps load the live web app automatically so future AI/UI updates appear without reinstalling.
+          EOF
+            )
+            gh release create latest artifacts/HealthMate-Android.apk artifacts/HealthMate-macOS.dmg \
+              --title "Health Mate App (Android & macOS)" \
+              --notes "$NOTES" \
+              --latest
+          fi
