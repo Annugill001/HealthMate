@@ -5,8 +5,15 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   color: #0f172a;
   background-color: #0f172a;
   background-size: cover;
@@ -356,6 +363,10 @@ body {
   color: rgba(255, 255, 255, 0.82) !important;
 }
 
+.notif-dropdown p {
+  color: #475569 !important;
+}
+
 .result-box,
 #symptomTabResult {
   line-height: 1.55;
@@ -363,4 +374,391 @@ body {
   padding: 14px;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
+
+.main-content {
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+}
+
+.auth-wrapper {
+  overflow-y: auto;
+}
+
+.med-form-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.sleep-card-box {
+  margin-top: 20px;
+  text-align: center;
+  padding: 30px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.sleep-actions {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.ai-chat-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.ai-chat-input-row .input-field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.ai-chat-input-row .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.sidebar-ai-card {
+  margin-top: 20px;
+  padding: 12px;
+  background: rgba(13, 148, 136, 0.1);
+  border: 1px solid #0d9488;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.sidebar-credit {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.notification-btn {
+  position: relative;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 0 4px;
+}
+
+.notif-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+.mark-read-btn {
+  font-size: 0.75rem;
+  color: #0d9488;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.records-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.records-table {
+  min-width: 560px;
+}
+
+/* === Mobile & Tablet Responsive Layout === */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .auth-wrapper {
+    padding: 16px;
+    align-items: center;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+
+  .form-group input,
+  .input-field,
+  select.input-field {
+    font-size: 16px;
+  }
+
+  .dashboard-container {
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .sidebar {
+    width: 100% !important;
+    padding: 12px 12px 10px !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .brand {
+    margin-bottom: 10px;
+  }
+
+  .brand h2 {
+    font-size: 1.08rem;
+    line-height: 1.2;
+  }
+
+  .brand p {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .nav-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .nav-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-menu .nav-item {
+    flex: 0 0 auto;
+    padding: 8px 12px !important;
+    font-size: 0.82rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    gap: 6px;
+  }
+
+  .nav-menu .nav-item:hover {
+    transform: none;
+  }
+
+  .nav-menu .nav-item.active {
+    background: var(--teal) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+  }
+
+  .sidebar-ai-card {
+    margin-top: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .sidebar-ai-emoji {
+    font-size: 1.25rem !important;
+    margin-bottom: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .sidebar-ai-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sidebar-ai-text p {
+    margin: 2px 0 0 !important;
+    font-size: 0.68rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-ai-card .btn {
+    width: auto !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 7px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  .sidebar-credit {
+    margin-top: 6px;
+    font-size: 0.68rem;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .top-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px !important;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+
+  .top-header h1 {
+    font-size: 1.22rem;
+    line-height: 1.28;
+    word-break: break-word;
+  }
+
+  .top-header p {
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+
+  .user-profile {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px !important;
+    flex-wrap: wrap;
+  }
+
+  .notif-dropdown {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    max-height: 55vh;
+    overflow-y: auto;
+    z-index: 900;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px !important;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .card h3 {
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+
+  .grid-row-2,
+  .grid-row-3,
+  .grid-row-4 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .med-form-grid {
+    grid-template-columns: 1fr;
+    margin-top: 14px;
+  }
+
+  .med-form-grid .input-field {
+    margin: 0;
+  }
+
+  .sleep-card-box {
+    padding: 20px 14px;
+    margin-top: 14px;
+  }
+
+  #sleepTimerDisplayTab {
+    font-size: 1.75rem !important;
+  }
+
+  .sleep-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sleep-actions .btn {
+    width: 100%;
+  }
+
+  #hospitalResults ul li {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px !important;
+  }
+
+  #aiChatModal {
+    padding: 12px !important;
+  }
+
+  #chatHistory {
+    height: 240px !important;
+  }
+
+  .records-table th,
+  .records-table td {
+    padding: 8px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .main-content {
+    padding: 10px;
+  }
+
+  .top-header {
+    padding: 12px 14px !important;
+  }
+
+  .top-header h1 {
+    font-size: 1.12rem;
+  }
+
+  .sidebar-ai-text p {
+    display: none;
+  }
+
+  .card {
+    padding: 14px;
+  }
+}
+

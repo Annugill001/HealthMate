@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Health Mate - Arogya Clinical Health Engine</title>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -82,13 +82,15 @@
 
       <!-- Sidebar AI Chatbot Widget Button -->
       <div>
-        <div style="margin-top: 20px; padding: 12px; background: rgba(13, 148, 136, 0.1); border: 1px solid #0d9488; border-radius: 12px; text-align: center;">
-          <div style="font-size: 1.5rem; margin-bottom: 4px;">🤖</div>
-          <strong style="color: #0d9488; font-size: 0.85rem; display: block;">Arogya AI Assistant</strong>
-          <p style="font-size: 0.7rem; color: #64748b; margin: 4px 0 8px 0;">24/7 Smart Diagnostic &amp; Health Advice</p>
+        <div class="sidebar-ai-card">
+          <div class="sidebar-ai-emoji" style="font-size: 1.5rem; margin-bottom: 4px;">🤖</div>
+          <div class="sidebar-ai-text">
+            <strong style="color: #0d9488; font-size: 0.85rem; display: block;">Arogya AI Assistant</strong>
+            <p style="font-size: 0.7rem; color: #64748b; margin: 4px 0 8px 0;">24/7 Smart Diagnostic &amp; Health Advice</p>
+          </div>
           <button type="button" class="btn btn-teal full-width" style="font-size: 0.75rem; padding: 6px;" onclick="openArogyaAIChat()">💬 Open AI Chat</button>
         </div>
-        <p style="margin-top: 10px; font-size: 0.7rem; color: #64748b; text-align: center;">Made by <strong>Annu Gill</strong></p>
+        <p class="sidebar-credit">Made by <strong>Annu Gill</strong></p>
       </div>
     </aside>
 
@@ -223,7 +225,7 @@
             <button type="submit" class="btn btn-teal">+ Save Record</button>
           </form>
 
-          <div style="overflow-x: auto;" class="margin-top-15">
+          <div class="records-table-wrap margin-top-15">
             <table class="records-table">
               <thead>
                 <tr>
@@ -250,11 +252,11 @@
         <section class="card">
           <h3>🌙 Sleep Tracker Insights</h3>
           <p class="sub-text">Monitor nocturnal sleep duration and recovery score.</p>
-          <div style="margin-top: 20px; text-align: center; padding: 30px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
+          <div class="sleep-card-box">
             <div style="font-size: 3rem; margin-bottom: 10px;">🌙</div>
             <h2 id="sleepTimerDisplayTab" style="font-size: 2.2rem; color: #0f172a;">00h 00m 00s</h2>
             <p class="sub-text" id="sleepStatusText" style="font-weight: 600; color: #64748b;">Tracker Stopped</p>
-            <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+            <div class="sleep-actions">
               <button type="button" class="btn btn-primary" onclick="startSleep()">Start Sleeping 😴</button>
               <button type="button" class="btn btn-danger" onclick="stopSleep()">Wake Up &amp; Save 🌅</button>
             </div>
@@ -267,7 +269,7 @@
         <section class="card">
           <h3>💊 Active Prescriptions &amp; Smart Alarms</h3>
           <p class="sub-text">Schedule your daily medicines with automatic alerts.</p>
-          <div style="margin-top: 20px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px;">
+          <div class="med-form-grid">
             <input type="text" id="medNameInput" class="input-field" placeholder="Medicine Name (e.g. Paracetamol)">
             <input type="time" id="medTimeInput" class="input-field">
             <button type="button" class="btn btn-teal" onclick="addMedFromTab()">Set Alarm ⏰</button>
@@ -287,8 +289,8 @@
             👋 Hi! I am Arogya AI. Describe your health issue or ask a query.
           </div>
         </div>
-        <div style="display: flex; gap: 8px; margin-top: 10px;">
-          <input type="text" id="aiChatInput" class="input-field" placeholder="Ask Arogya AI..." style="margin: 0;" onkeypress="if(event.key === 'Enter') sendUserChatMessage()">
+        <div class="ai-chat-input-row">
+          <input type="text" id="aiChatInput" class="input-field" placeholder="Ask Arogya AI..." onkeypress="if(event.key === 'Enter') sendUserChatMessage()">
           <button type="button" class="btn btn-teal" onclick="sendUserChatMessage()">Send 🚀</button>
         </div>
       </div>

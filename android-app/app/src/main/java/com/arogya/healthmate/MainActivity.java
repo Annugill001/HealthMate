@@ -41,6 +41,8 @@ public class MainActivity extends Activity {
         window.setStatusBarColor(Color.parseColor("#0f172a"));
 
         webView = new WebView(this);
+        webView.setFitsSystemWindows(true);
+        webView.setScrollBarStyle(android.view.View.SCROLLBARS_INSIDE_OVERLAY);
         webView.setBackgroundColor(Color.parseColor("#0f172a"));
         setContentView(webView);
 
@@ -53,6 +55,7 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(true);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
+        settings.setTextZoom(100);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
