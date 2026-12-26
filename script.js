@@ -534,6 +534,14 @@ function showReminderBanner(msg) {
 
 // 5. LIVE AI SYMPTOM EVALUATOR & CHATBOT (BACKEND :8080)
 
+let backendWarmupStarted = false;
+function warmUpAIBackend() {
+  if (backendWarmupStarted) return;
+  backendWarmupStarted = true;
+  fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
+}
+document.addEventListener("DOMContentLoaded", warmUpAIBackend);
+
 async function callBackendAI(endpoint, payload) {
   const res = await fetch(`${API_BASE}${endpoint}`, {
     method: "POST",
@@ -545,6 +553,74 @@ async function callBackendAI(endpoint, payload) {
     throw new Error(data.response || data.error || `HTTP ${res.status}`);
   }
   return data.response || "Empty response from backend.";
+}
+
+async function streamBackendAI(endpoint, payload, onChunk) {
+  let receivedAny = false;
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}/stream`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      body: JSON.stringify(payload)
+    });
+    const contentType = res.headers.get("content-type") || "";
+    if (!res.ok || !res.body || !contentType.includes("text/event-stream")) {
+      throw new Error(`Stream unavailable (${res.status})`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let fullText = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || "";
+
+      for (const block of blocks) {
+        let eventName = "message";
+        const dataLines = [];
+        for (const line of block.split(/\r?\n/)) {
+          if (line.startsWith("event:")) {
+            eventName = line.slice(6).trim();
+          } else if (line.startsWith("data:")) {
+            dataLines.push(line.slice(5).trimStart());
+          }
+        }
+        if (eventName === "done" || !dataLines.length) continue;
+
+        const rawData = dataLines.join("\n");
+        let chunk = rawData;
+        try {
+          const parsed = JSON.parse(rawData);
+          if (typeof parsed === "string") {
+            chunk = parsed;
+          } else if (parsed && typeof parsed.chunk === "string") {
+            chunk = parsed.chunk;
+          }
+        } catch (_) {}
+
+        if (chunk) {
+          receivedAny = true;
+          fullText += chunk;
+          if (onChunk) onChunk(fullText);
+        }
+      }
+    }
+
+    if (receivedAny) {
+      return fullText;
+    }
+  } catch (err) {
+    if (receivedAny) throw err;
+  }
+
+  const reply = await callBackendAI(endpoint, payload);
+  if (onChunk) onChunk(reply);
+  return reply;
 }
 
 async function handleAnalyze() {
@@ -559,19 +635,23 @@ async function handleAnalyze() {
 
   resultBox.classList.remove("hidden");
   resultBox.innerHTML = `<p class="sub-text">🤖 Live AI analysis chal raha hai...</p>`;
+  let textEl = null;
 
   try {
-    const reply = await callBackendAI("/ai/analyze", { symptoms });
-    resultBox.innerHTML = `
-      <div style="padding:14px;border-radius:12px;margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;white-space:pre-line;font-size:0.85rem;line-height:1.5;">
-        ${escapeHtml(reply)}
-      </div>
-      <div style="margin-top:10px;text-align:center;">
-        <button onclick="openAIChatWithSymptom('${escapeHtml(symptoms)}')" class="btn btn-teal full-width" style="font-size:0.8rem;padding:8px;">
-          💬 Continue in Arogya AI Chat
-        </button>
-      </div>
-    `;
+    await streamBackendAI("/ai/analyze", { symptoms }, (fullText) => {
+      if (!textEl) {
+        resultBox.innerHTML = `
+          <div id="symptomResultText" style="padding:14px;border-radius:12px;margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;white-space:pre-line;font-size:0.85rem;line-height:1.5;"></div>
+          <div style="margin-top:10px;text-align:center;">
+            <button onclick="openAIChatWithSymptom('${escapeHtml(symptoms)}')" class="btn btn-teal full-width" style="font-size:0.8rem;padding:8px;">
+              💬 Continue in Arogya AI Chat
+            </button>
+          </div>
+        `;
+        textEl = document.getElementById("symptomResultText");
+      }
+      if (textEl) textEl.textContent = fullText;
+    });
   } catch (err) {
     resultBox.innerHTML = `
       <div style="padding:12px;border-radius:10px;margin-top:12px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;font-size:0.85rem;">
@@ -599,14 +679,18 @@ async function analyzeSymptomsFromTab() {
 
   resultBox.classList.remove("hidden");
   resultBox.innerHTML = `<p class="sub-text">🤖 Analyzing via Gemini backend...</p>`;
+  let textEl = null;
 
   try {
-    const reply = await callBackendAI("/ai/analyze", { symptoms });
-    resultBox.innerHTML = `
-      <div style="padding:15px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;white-space:pre-line;font-size:0.85rem;line-height:1.5;">
-        ${escapeHtml(reply)}
-      </div>
-    `;
+    await streamBackendAI("/ai/analyze", { symptoms }, (fullText) => {
+      if (!textEl) {
+        resultBox.innerHTML = `
+          <div id="symptomTabResultText" style="padding:15px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;white-space:pre-line;font-size:0.85rem;line-height:1.5;"></div>
+        `;
+        textEl = document.getElementById("symptomTabResultText");
+      }
+      if (textEl) textEl.textContent = fullText;
+    });
     addRecordToTable({
       date: new Date().toISOString().split("T")[0],
       title: `Symptom Check: ${symptoms.slice(0, 60)}`,
@@ -622,6 +706,7 @@ async function analyzeSymptomsFromTab() {
 function openArogyaAIChat(symptomText = "") {
   const modal = document.getElementById("aiChatModal");
   if (!modal) return;
+  warmUpAIBackend();
   modal.classList.remove("hidden");
   modal.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -667,8 +752,14 @@ async function sendUserChatMessage() {
   chatHistory.scrollTop = chatHistory.scrollHeight;
 
   try {
-    const reply = await callBackendAI("/ai/chat", { message: userText, context: `User: ${currentUser || "Guest"}` });
-    botDiv.textContent = reply;
+    await streamBackendAI(
+      "/ai/chat",
+      { message: userText, context: `User: ${currentUser || "Guest"}` },
+      (fullText) => {
+        botDiv.textContent = fullText;
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+      }
+    );
   } catch (err) {
     botDiv.style.background = "#fef2f2";
     botDiv.style.color = "#991b1b";
