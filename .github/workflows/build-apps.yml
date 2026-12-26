@@ -40,9 +40,27 @@ jobs:
           name: HealthMate-Android
           path: HealthMate-Android.apk
 
+      - name: Publish Android APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view latest >/dev/null 2>&1; then
+            NOTES=$(cat <<'EOF'
+          Direct downloads for **Health Mate — Arogya** (Made by Annu Gill):
+
+          - **Android (`.apk`)**: `HealthMate-Android.apk` — Open on Android and allow installing from browser/files.
+          - **macOS (`.dmg`, Apple Silicon + Intel)**: `HealthMate-macOS.dmg` — Drag **Health Mate** into **Applications**. On first open, right-click → **Open** (or System Settings → Privacy & Security → **Open Anyway**) since the app is unsigned.
+
+          Both apps load the live web app automatically so future AI/UI updates appear without reinstalling.
+          EOF
+            )
+            gh release create latest --title "Health Mate App (Android & macOS)" --notes "$NOTES" --latest
+          fi
+          gh release upload latest HealthMate-Android.apk --clobber
+
   build-macos:
-    runs-on: macos-latest
-    timeout-minutes: 10
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -58,22 +76,11 @@ jobs:
           name: HealthMate-macOS
           path: HealthMate-macOS.dmg
 
-  publish-release:
-    needs: [ build-android, build-macos ]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-
-      - name: Publish direct-download GitHub Release
+      - name: Publish macOS DMG to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest artifacts/HealthMate-Android.apk artifacts/HealthMate-macOS.dmg --clobber
-          else
+          if ! gh release view latest >/dev/null 2>&1; then
             NOTES=$(cat <<'EOF'
           Direct downloads for **Health Mate — Arogya** (Made by Annu Gill):
 
@@ -83,8 +90,6 @@ jobs:
           Both apps load the live web app automatically so future AI/UI updates appear without reinstalling.
           EOF
             )
-            gh release create latest artifacts/HealthMate-Android.apk artifacts/HealthMate-macOS.dmg \
-              --title "Health Mate App (Android & macOS)" \
-              --notes "$NOTES" \
-              --latest
+            gh release create latest --title "Health Mate App (Android & macOS)" --notes "$NOTES" --latest
           fi
+          gh release upload latest HealthMate-macOS.dmg --clobber
