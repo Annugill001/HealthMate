@@ -1,0 +1,16 @@
+name: Keep AI Backend Awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Render health endpoint
+        run: |
+          curl -fsS --max-time 60 --retry 2 --retry-delay 5 https://healthmate-1-xga2.onrender.com/api/health
+          echo ""
