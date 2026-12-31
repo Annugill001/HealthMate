@@ -532,17 +532,17 @@ function showReminderBanner(msg) {
   }
 }
 
-// 5. LIVE AI SYMPTOM EVALUATOR & CHATBOT (BACKEND :8080)
+// 5. SYMPTOM CHECKER & HEALTH CHAT
 
 let backendWarmupStarted = false;
-function warmUpAIBackend() {
+function warmUpBackend() {
   if (backendWarmupStarted) return;
   backendWarmupStarted = true;
   fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
 }
-document.addEventListener("DOMContentLoaded", warmUpAIBackend);
+document.addEventListener("DOMContentLoaded", warmUpBackend);
 
-async function callBackendAI(endpoint, payload) {
+async function callHealthService(endpoint, payload) {
   const res = await fetch(`${API_BASE}${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -552,10 +552,10 @@ async function callBackendAI(endpoint, payload) {
   if (!res.ok) {
     throw new Error(data.response || data.error || `HTTP ${res.status}`);
   }
-  return data.response || "Empty response from backend.";
+  return data.response || "No response received. Please try again.";
 }
 
-async function streamBackendAI(endpoint, payload, onChunk) {
+async function streamHealthService(endpoint, payload, onChunk) {
   let receivedAny = false;
   try {
     const res = await fetch(`${API_BASE}${endpoint}/stream`, {
@@ -618,7 +618,7 @@ async function streamBackendAI(endpoint, payload, onChunk) {
     if (receivedAny) throw err;
   }
 
-  const reply = await callBackendAI(endpoint, payload);
+  const reply = await callHealthService(endpoint, payload);
   if (onChunk) onChunk(reply);
   return reply;
 }
@@ -634,17 +634,17 @@ async function handleAnalyze() {
   }
 
   resultBox.classList.remove("hidden");
-  resultBox.innerHTML = `<p class="sub-text">🤖 Live AI analysis chal raha hai...</p>`;
+  resultBox.innerHTML = `<p class="sub-text">Checking your symptoms...</p>`;
   let textEl = null;
 
   try {
-    await streamBackendAI("/ai/analyze", { symptoms }, (fullText) => {
+    await streamHealthService("/symptoms/analyze", { symptoms }, (fullText) => {
       if (!textEl) {
         resultBox.innerHTML = `
           <div id="symptomResultText" style="padding:14px;border-radius:12px;margin-top:12px;background:#f8fafc;border:1px solid #cbd5e1;white-space:pre-line;font-size:0.85rem;line-height:1.5;"></div>
           <div style="margin-top:10px;text-align:center;">
-            <button onclick="openAIChatWithSymptom('${escapeHtml(symptoms)}')" class="btn btn-teal full-width" style="font-size:0.8rem;padding:8px;">
-              💬 Continue in Arogya AI Chat
+            <button onclick="openChatWithSymptom('${escapeHtml(symptoms)}')" class="btn btn-teal full-width" style="font-size:0.8rem;padding:8px;">
+              💬 Continue in Health Chat
             </button>
           </div>
         `;
@@ -655,7 +655,7 @@ async function handleAnalyze() {
   } catch (err) {
     resultBox.innerHTML = `
       <div style="padding:12px;border-radius:10px;margin-top:12px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;font-size:0.85rem;">
-        ⚠️ Backend AI Error: ${escapeHtml(err.message)}
+        Unable to load guidance right now. Please try again.
       </div>
     `;
   }
@@ -678,11 +678,11 @@ async function analyzeSymptomsFromTab() {
   }
 
   resultBox.classList.remove("hidden");
-  resultBox.innerHTML = `<p class="sub-text">🤖 Analyzing via Gemini backend...</p>`;
+  resultBox.innerHTML = `<p class="sub-text">Checking your symptoms...</p>`;
   let textEl = null;
 
   try {
-    await streamBackendAI("/ai/analyze", { symptoms }, (fullText) => {
+    await streamHealthService("/symptoms/analyze", { symptoms }, (fullText) => {
       if (!textEl) {
         resultBox.innerHTML = `
           <div id="symptomTabResultText" style="padding:15px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;white-space:pre-line;font-size:0.85rem;line-height:1.5;"></div>
@@ -695,23 +695,23 @@ async function analyzeSymptomsFromTab() {
       date: new Date().toISOString().split("T")[0],
       title: `Symptom Check: ${symptoms.slice(0, 60)}`,
       category: "Symptom Checkup",
-      doctor: "Arogya AI",
-      status: "Analyzed"
+      doctor: "Arogya Health Desk",
+      status: "Checked"
     });
   } catch (err) {
-    resultBox.innerHTML = `<p style="color:#dc2626;font-size:0.85rem;">⚠️ ${escapeHtml(err.message)}</p>`;
+    resultBox.innerHTML = `<p style="color:#dc2626;font-size:0.85rem;">Unable to load guidance right now. Please try again.</p>`;
   }
 }
 
-function openArogyaAIChat(symptomText = "") {
-  const modal = document.getElementById("aiChatModal");
+function openHealthChat(symptomText = "") {
+  const modal = document.getElementById("healthChatModal");
   if (!modal) return;
-  warmUpAIBackend();
+  warmUpBackend();
   modal.classList.remove("hidden");
   modal.scrollIntoView({ behavior: "smooth", block: "center" });
 
   if (symptomText) {
-    const inputEl = document.getElementById("aiChatInput");
+    const inputEl = document.getElementById("healthChatInput");
     if (inputEl) {
       inputEl.value = symptomText;
       sendUserChatMessage();
@@ -719,16 +719,16 @@ function openArogyaAIChat(symptomText = "") {
   }
 }
 
-function openAIChatWithSymptom(symptomText) {
-  openArogyaAIChat(`I am experiencing ${symptomText}. Give detailed guidance and red flags.`);
+function openChatWithSymptom(symptomText) {
+  openHealthChat(`I am experiencing ${symptomText}. Give detailed guidance and red flags.`);
 }
 
-function closeAIChat() {
-  document.getElementById("aiChatModal")?.classList.add("hidden");
+function closeHealthChat() {
+  document.getElementById("healthChatModal")?.classList.add("hidden");
 }
 
 async function sendUserChatMessage() {
-  const chatInput = document.getElementById("aiChatInput");
+  const chatInput = document.getElementById("healthChatInput");
   const chatHistory = document.getElementById("chatHistory");
   if (!chatInput || !chatHistory) return;
 
@@ -744,26 +744,26 @@ async function sendUserChatMessage() {
   chatInput.value = "";
   chatHistory.scrollTop = chatHistory.scrollHeight;
 
-  const botDiv = document.createElement("div");
-  botDiv.style.cssText =
+  const replyDiv = document.createElement("div");
+  replyDiv.style.cssText =
     "background:#e2e8f0;color:#1e293b;padding:8px 12px;border-radius:8px;align-self:flex-start;max-width:85%;font-size:0.85rem;white-space:pre-line;";
-  botDiv.textContent = "🤖 Thinking...";
-  chatHistory.appendChild(botDiv);
+  replyDiv.textContent = "Checking...";
+  chatHistory.appendChild(replyDiv);
   chatHistory.scrollTop = chatHistory.scrollHeight;
 
   try {
-    await streamBackendAI(
-      "/ai/chat",
+    await streamHealthService(
+      "/support/chat",
       { message: userText, context: `User: ${currentUser || "Guest"}` },
       (fullText) => {
-        botDiv.textContent = fullText;
+        replyDiv.textContent = fullText;
         chatHistory.scrollTop = chatHistory.scrollHeight;
       }
     );
   } catch (err) {
-    botDiv.style.background = "#fef2f2";
-    botDiv.style.color = "#991b1b";
-    botDiv.textContent = `⚠️ Backend AI Error: ${err.message}`;
+    replyDiv.style.background = "#fef2f2";
+    replyDiv.style.color = "#991b1b";
+    replyDiv.textContent = "Unable to respond right now. Please try again.";
   }
   chatHistory.scrollTop = chatHistory.scrollHeight;
 }
@@ -1137,13 +1137,9 @@ async function pingBackendStatus(elId = "backendStatusPill") {
   const el = document.getElementById(elId);
   if (!el) return;
   try {
-    const res = await fetch("https://healthmate-1-xga2.onrender.com/api/ai/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ symptoms: "ping" })
-    });
-    el.textContent = res.ok ? "AI API: Online" : "AI API: Check Key";
+    const res = await fetch(`${API_BASE}/health`, { method: "GET", cache: "no-store" });
+    el.textContent = res.ok ? "Service: Online" : "Service: Unavailable";
   } catch {
-    el.textContent = "AI API: Offline";
+    el.textContent = "Service: Offline";
   }
 }
