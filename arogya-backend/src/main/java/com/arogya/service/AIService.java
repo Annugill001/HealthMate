@@ -22,16 +22,22 @@ public class AIService {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
     private static final String TRIAGE_SYSTEM_INSTRUCTION =
-            "You are Arogya AI, a fast clinical triage assistant. Reply briefly and clearly in plain text under 110 words using 4 short sections: " +
+            "You are Arogya Health Desk, a concise clinical triage guide. Reply briefly and clearly in plain text under 110 words using 4 short sections: " +
             "1. Risk Level (Low / Moderate / High / Emergency) " +
             "2. Possible Causes " +
             "3. Quick Home Care & 1 Clarifying Question " +
             "4. Red Flags. " +
+            "Never mention AI, chatbots, language models, Gemini, or assistants. " +
             "End with a short note that this is not a final medical diagnosis.";
 
     private static final String CHAT_SYSTEM_INSTRUCTION =
-            "You are Arogya AI, a fast, concise health assistant. Give a direct, practical answer in 2-4 short sentences " +
-            "(or up to 4 brief bullets) under 90 words unless the user asks for detail.";
+            "You are Arogya Health Desk, a concise health guide. Give a direct, practical answer in 2-4 short sentences " +
+            "(or up to 4 brief bullets) under 90 words unless the user asks for detail. " +
+            "Never mention AI, chatbots, language models, Gemini, or assistants.";
+
+    private static final String UNAVAILABLE_MSG = "Service is temporarily unavailable. Please try again shortly.";
+    private static final String REQUEST_ERROR_MSG = "Unable to process your request right now. Please try again.";
+    private static final String EMPTY_RESPONSE_MSG = "No response received. Please try again.";
 
     private static final int TRIAGE_MAX_TOKENS = 400;
     private static final int CHAT_MAX_TOKENS = 300;
@@ -66,7 +72,7 @@ public class AIService {
         if (cached != null) {
             return cached;
         }
-        String result = callGemini(TRIAGE_SYSTEM_INSTRUCTION, "Symptoms: " + clean, TRIAGE_MAX_TOKENS);
+        String result = callUpstream(TRIAGE_SYSTEM_INSTRUCTION, "Symptoms: " + clean, TRIAGE_MAX_TOKENS);
         if (isCacheableResult(result)) {
             putCached(cacheKey, result);
         }
@@ -85,7 +91,7 @@ public class AIService {
             return cached;
         }
         String userPrompt = (cleanContext.isEmpty() ? "" : "Context: " + cleanContext + "\n") + "Question: " + clean;
-        String result = callGemini(CHAT_SYSTEM_INSTRUCTION, userPrompt, CHAT_MAX_TOKENS);
+        String result = callUpstream(CHAT_SYSTEM_INSTRUCTION, userPrompt, CHAT_MAX_TOKENS);
         if (isCacheableResult(result)) {
             putCached(cacheKey, result);
         }
@@ -104,7 +110,7 @@ public class AIService {
             onChunk.accept(cached);
             return;
         }
-        String full = streamGemini(TRIAGE_SYSTEM_INSTRUCTION, "Symptoms: " + clean, TRIAGE_MAX_TOKENS, onChunk);
+        String full = streamUpstream(TRIAGE_SYSTEM_INSTRUCTION, "Symptoms: " + clean, TRIAGE_MAX_TOKENS, onChunk);
         if (isCacheableResult(full)) {
             putCached(cacheKey, full);
         }
@@ -124,15 +130,15 @@ public class AIService {
             return;
         }
         String userPrompt = (cleanContext.isEmpty() ? "" : "Context: " + cleanContext + "\n") + "Question: " + clean;
-        String full = streamGemini(CHAT_SYSTEM_INSTRUCTION, userPrompt, CHAT_MAX_TOKENS, onChunk);
+        String full = streamUpstream(CHAT_SYSTEM_INSTRUCTION, userPrompt, CHAT_MAX_TOKENS, onChunk);
         if (isCacheableResult(full)) {
             putCached(cacheKey, full);
         }
     }
 
-    private String callGemini(String systemInstruction, String userPrompt, int maxOutputTokens) {
+    private String callUpstream(String systemInstruction, String userPrompt, int maxOutputTokens) {
         if (apiKey == null || apiKey.isBlank()) {
-            return "Error: GEMINI_API_KEY is empty. Export it in terminal before running backend.";
+            return UNAVAILABLE_MSG;
         }
         try {
             String requestJson = buildRequestJson(systemInstruction, userPrompt, maxOutputTokens);
@@ -145,19 +151,18 @@ public class AIService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                return "Gemini HTTP " + response.statusCode() + ": " + response.body();
+                return REQUEST_ERROR_MSG;
             }
             return extractTextFromJson(response.body(), true);
         } catch (Exception ex) {
-            return "Gemini request error: " + ex.getMessage();
+            return REQUEST_ERROR_MSG;
         }
     }
 
-    private String streamGemini(String systemInstruction, String userPrompt, int maxOutputTokens, Consumer<String> onChunk) {
+    private String streamUpstream(String systemInstruction, String userPrompt, int maxOutputTokens, Consumer<String> onChunk) {
         if (apiKey == null || apiKey.isBlank()) {
-            String err = "Error: GEMINI_API_KEY is empty. Export it in terminal before running backend.";
-            onChunk.accept(err);
-            return err;
+            onChunk.accept(UNAVAILABLE_MSG);
+            return UNAVAILABLE_MSG;
         }
         try {
             String requestJson = buildRequestJson(systemInstruction, userPrompt, maxOutputTokens);
@@ -173,10 +178,9 @@ public class AIService {
             HttpResponse<InputStream> response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream in = response.body()) {
                 if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                    String errBody = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-                    String err = "Gemini HTTP " + response.statusCode() + ": " + errBody;
-                    onChunk.accept(err);
-                    return err;
+                    in.readAllBytes();
+                    onChunk.accept(REQUEST_ERROR_MSG);
+                    return REQUEST_ERROR_MSG;
                 }
 
                 StringBuilder fullText = new StringBuilder();
@@ -198,16 +202,14 @@ public class AIService {
                     }
                 }
                 if (fullText.isEmpty()) {
-                    String err = "Error: Empty response from Gemini.";
-                    onChunk.accept(err);
-                    return err;
+                    onChunk.accept(EMPTY_RESPONSE_MSG);
+                    return EMPTY_RESPONSE_MSG;
                 }
                 return fullText.toString();
             }
         } catch (Exception ex) {
-            String err = "Gemini request error: " + ex.getMessage();
-            onChunk.accept(err);
-            return err;
+            onChunk.accept(REQUEST_ERROR_MSG);
+            return REQUEST_ERROR_MSG;
         }
     }
 
@@ -227,7 +229,7 @@ public class AIService {
           .append("}]}],\"generationConfig\":{\"maxOutputTokens\":")
           .append(maxOutputTokens);
 
-        // Gemini 3/4 models support thinkingLevel; MINIMAL gives the lowest latency.
+        // Use minimal reasoning depth on models that support thinkingLevel for lowest latency.
         if (apiUrl != null && (apiUrl.contains("gemini-3") || apiUrl.contains("gemini-4"))) {
             sb.append(",\"thinkingConfig\":{\"thinkingLevel\":\"MINIMAL\"}");
         }
@@ -238,21 +240,21 @@ public class AIService {
     static String extractTextFromJson(String json, boolean reportErrors) {
         Object parsed = new SimpleJsonParser(json).parse();
         if (!(parsed instanceof Map<?, ?> body)) {
-            return reportErrors ? "Error: Empty response from Gemini." : "";
+            return reportErrors ? EMPTY_RESPONSE_MSG : "";
         }
         Object candidatesObj = body.get("candidates");
         if (!(candidatesObj instanceof List<?> candidates) || candidates.isEmpty()) {
-            return reportErrors ? "Error: No candidates in Gemini response: " + json : "";
+            return reportErrors ? EMPTY_RESPONSE_MSG : "";
         }
         if (!(candidates.get(0) instanceof Map<?, ?> firstCandidate)) {
-            return reportErrors ? "Error: Invalid candidate format." : "";
+            return reportErrors ? EMPTY_RESPONSE_MSG : "";
         }
         if (!(firstCandidate.get("content") instanceof Map<?, ?> content)) {
-            return reportErrors ? "Error: Missing content in Gemini response." : "";
+            return reportErrors ? EMPTY_RESPONSE_MSG : "";
         }
         Object partsObj = content.get("parts");
         if (!(partsObj instanceof List<?> parts) || parts.isEmpty()) {
-            return reportErrors ? "Error: Missing parts in Gemini response." : "";
+            return reportErrors ? EMPTY_RESPONSE_MSG : "";
         }
         StringBuilder text = new StringBuilder();
         for (Object partObj : parts) {
@@ -268,7 +270,7 @@ public class AIService {
             }
         }
         if (text.isEmpty() && reportErrors) {
-            return "Error: Empty text from Gemini.";
+            return EMPTY_RESPONSE_MSG;
         }
         return text.toString();
     }
@@ -309,9 +311,9 @@ public class AIService {
     private boolean isCacheableResult(String result) {
         return result != null
                 && !result.isBlank()
-                && !result.startsWith("Error:")
-                && !result.startsWith("Gemini HTTP ")
-                && !result.startsWith("Gemini request error:");
+                && !UNAVAILABLE_MSG.equals(result)
+                && !REQUEST_ERROR_MSG.equals(result)
+                && !EMPTY_RESPONSE_MSG.equals(result);
     }
 
     private synchronized String getCached(String key) {

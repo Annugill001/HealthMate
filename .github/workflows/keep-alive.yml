@@ -1,4 +1,4 @@
-name: Keep AI Backend Awake
+name: Keep Backend Awake
 
 on:
   schedule:

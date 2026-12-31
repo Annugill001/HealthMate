@@ -27,26 +27,26 @@ public class HealthController {
         return Map.of("status", "ok");
     }
 
-    @PostMapping("/ai/analyze")
+    @PostMapping({"/symptoms/analyze", "/ai/analyze"})
     public Map<String, String> analyze(@RequestBody Map<String, String> payload) {
         String symptoms = payload.getOrDefault("symptoms", "");
         return Map.of("response", aiService.analyzeSymptoms(symptoms));
     }
 
-    @PostMapping("/ai/chat")
+    @PostMapping({"/support/chat", "/ai/chat"})
     public Map<String, String> chat(@RequestBody Map<String, String> payload) {
         String message = payload.getOrDefault("message", payload.getOrDefault("symptoms", ""));
         String context = payload.getOrDefault("context", "");
         return Map.of("response", aiService.chatGeneral(message, context));
     }
 
-    @PostMapping(value = "/ai/analyze/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = {"/symptoms/analyze/stream", "/ai/analyze/stream"}, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter analyzeStream(@RequestBody Map<String, String> payload) {
         String symptoms = payload.getOrDefault("symptoms", "");
         return startStream(emitter -> aiService.streamAnalyzeSymptoms(symptoms, chunk -> sendChunk(emitter, chunk)));
     }
 
-    @PostMapping(value = "/ai/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = {"/support/chat/stream", "/ai/chat/stream"}, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@RequestBody Map<String, String> payload) {
         String message = payload.getOrDefault("message", payload.getOrDefault("symptoms", ""));
         String context = payload.getOrDefault("context", "");

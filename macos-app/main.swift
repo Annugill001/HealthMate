@@ -53,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     @objc private func showAbout() {
         let alert = NSAlert()
         alert.messageText = "Health Mate — Arogya"
-        alert.informativeText = "Clinical Health Engine & AI Assistant\nMade by Annu Gill"
+        alert.informativeText = "Personal Health Tracker & Support\nMade by Annu Gill"
         alert.addButton(withTitle: "OK")
         alert.runModal()
     }

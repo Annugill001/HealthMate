@@ -51,7 +51,7 @@ jobs:
           - **Android (`.apk`)**: `HealthMate-Android.apk` — Open on Android and allow installing from browser/files.
           - **macOS (`.dmg`, Apple Silicon + Intel)**: `HealthMate-macOS.dmg` — Drag **Health Mate** into **Applications**. On first open, right-click → **Open** (or System Settings → Privacy & Security → **Open Anyway**) since the app is unsigned.
 
-          Both apps load the live web app automatically so future AI/UI updates appear without reinstalling.
+          Both apps load the live web app automatically so future updates appear without reinstalling.
           EOF
             )
             gh release create latest --title "Health Mate App (Android & macOS)" --notes "$NOTES" --latest
@@ -87,7 +87,7 @@ jobs:
           - **Android (`.apk`)**: `HealthMate-Android.apk` — Open on Android and allow installing from browser/files.
           - **macOS (`.dmg`, Apple Silicon + Intel)**: `HealthMate-macOS.dmg` — Drag **Health Mate** into **Applications**. On first open, right-click → **Open** (or System Settings → Privacy & Security → **Open Anyway**) since the app is unsigned.
 
-          Both apps load the live web app automatically so future AI/UI updates appear without reinstalling.
+          Both apps load the live web app automatically so future updates appear without reinstalling.
           EOF
             )
             gh release create latest --title "Health Mate App (Android & macOS)" --notes "$NOTES" --latest
