@@ -1,51 +1,87 @@
-# 🩺 Arogya Health Engine & Dashboard
+# Health Mate (Arogya)
 
-A comprehensive, client-side Health Monitoring Dashboard and Medical Alarm system built with pure JavaScript, HTML5, and CSS3.
+A personal health tracking web app with a Spring Boot backend, plus lightweight Android and macOS wrappers that load the live app.
 
----
+**Live Web App:** https://health-mate-nu-tan.vercel.app/
 
-## 🌐 Live Demo
+## Downloads
 
-Check out the live deployed web app here:  
-👉 **[Health Mate Web App](https://health-mate-nu-tan.vercel.app/)**
+Pre-built installers are published on the [latest release](https://github.com/Annugill001/HealthMate/releases/tag/latest):
 
----
+- **Android (`.apk`)**: [HealthMate-Android.apk](https://github.com/Annugill001/HealthMate/releases/download/latest/HealthMate-Android.apk) — open on your phone and allow installing from browser/files.
+- **macOS (`.dmg`, Apple Silicon & Intel)**: [HealthMate-macOS.dmg](https://github.com/Annugill001/HealthMate/releases/download/latest/HealthMate-macOS.dmg) — drag **Health Mate** into **Applications**. On first launch, right-click → **Open** (or allow it in **System Settings → Privacy & Security**) because the build is unsigned.
 
-## ✨ Features
+Both wrappers point to the deployed web app, so web updates show up without reinstalling.
 
-* **📊 Interactive Health Overview & Score Calculator:**
-  * Live status calculation based on Stress, Immunity, Energy, and Hydration levels.
-  * Real-time metrics updating via modal popup with automatic persistence (`localStorage`).
+## Features
 
-* **⏰ Voice & Visual Medication Alarms:**
-  * Precise time-matching engine (24-hour format).
-  * Multi-layer alerts: Audio Beep tone, Speech Synthesis voice prompt, On-screen modal banner, and Desktop System Notifications.
+- **Daily Health Score:** Checklist-based score calculator (0–100) for water, meals, exercise, sleep, unwinding, and diet.
+- **Medication Alarms:** 24-hour scheduled reminders with Web Audio beep loop, Web Speech voice prompt, banner alert, and browser notifications.
+- **Sleep Tracker:** Live session timer that logs duration and sleep quality rating.
+- **Symptom Checker & Health Chat:** Streams responses over Server-Sent Events (SSE) from the Spring Boot backend with short-term caching and quick fallback to standard JSON endpoints.
+- **Nearby Hospitals:** Uses browser geolocation (with a fallback area coordinate) and OpenStreetMap Overpass/Nominatim to sort nearby hospitals and clinics by distance.
+- **Health Records:** Local record table for prescriptions, lab reports, and symptom checks stored in `localStorage`.
+- **Responsive Layout:** Adapts between desktop sidebar layout and mobile horizontal tab navigation.
 
-* **😴 Sleep Tracker:**
-  * Live session timing with persistent record logging.
+## Project Structure
 
-* **🔍 Symptom Risk Assessor:**
-  * Basic physiological profiling based on user-entered symptoms.
+```text
+HealthMate/
+├── index.html, style.css, script.js   # Frontend (deployed on Vercel)
+├── arogya-backend/                    # Java 21 + Spring Boot backend (deployed on Render)
+│   └── src/main/java/com/arogya/
+├── android-app/                       # Native Android WebView wrapper
+├── macos-app/                         # Native Swift WKWebView macOS wrapper
+├── database/schema.sql                # Reference SQL schema
+└── .github/workflows/                 # App builds and backend keep-alive cron
+```
 
-* **📍 GPS Hospital Finder:**
-  * Auto-detects user location to show nearby healthcare facilities on Google Maps.
+## Tech Stack
 
-* **📁 Digital Health Records:**
-  * Create, view, and delete personal health and prescription records with full browser storage support.
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (ES6+), Web Speech API, Web Audio API, Geolocation API, Notifications API
+- **Backend:** Java 21, Spring Boot, Spring Data JPA, H2 in-memory DB, JDK `HttpClient` (HTTP/2), `SseEmitter`
+- **Desktop / Mobile:** Android WebView (Gradle), macOS WKWebView (Swift, universal `arm64` + `x86_64`)
+- **Hosting & CI:** Vercel (frontend), Render (backend + Docker), GitHub Actions (APK/DMG release builds and `/api/health` keep-alive ping)
 
----
+## Running Locally
 
-## 🛠️ Tech Stack
+### 1. Clone the repo
 
-* **Frontend:** HTML5, CSS3, JavaScript (ES6+)
-* **APIs Used:** Web Speech API, Geolocation API, Web Audio API, Web Notifications API
-* **Deployment:** Vercel
-* **Storage:** Browser `localStorage` (No backend database required)
+```bash
+git clone https://github.com/Annugill001/HealthMate.git
+cd HealthMate
+```
 
----
+### 2. Frontend
 
-## 🚀 How to Run Locally
+Open `index.html` in a browser or serve it with any static server:
 
-1. Clone this repository:
-   ```bash
-   git clone [https://github.com/Annugill001/HeathMate.git](https://github.com/Annugill001/HeathMate.git)
+```bash
+python3 -m http.server 8000
+```
+
+### 3. Backend
+
+```bash
+cd arogya-backend
+export GEMINI_API_KEY="your-api-key"
+mvn spring-boot:run
+```
+
+The backend exposes:
+- `GET /api/health`
+- `POST /api/symptoms/analyze` and `POST /api/symptoms/analyze/stream`
+- `POST /api/support/chat` and `POST /api/support/chat/stream`
+
+### 4. Build macOS DMG locally (optional)
+
+```bash
+cd macos-app
+./build-dmg.sh
+```
+
+Output is written to `macos-app/build/HealthMate-macOS.dmg`.
+
+## Author
+
+Made by **Annu Gill**
